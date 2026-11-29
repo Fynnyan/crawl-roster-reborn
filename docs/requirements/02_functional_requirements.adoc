@@ -6,18 +6,14 @@
 .use cases - overview of the functionality
 [plantuml]
 ----
-
-skinparam rectangle {
-
-}
-
+left to right direction
 actor "Player" as player
 actor "Game Master" as gm
 actor "Guild Admin" as admin
 rectangle "<<system>>\n  Discord" as discord
 
 player <|-- gm
-gm <|-- admin
+admin --|> gm
 
 rectangle "Crawl Roster" {
     usecase "Log in with Discord\n(WEB)" as uc_login
@@ -66,9 +62,9 @@ admin --> uc_close_event
 admin --> uc_link_guild
 admin --> uc_statistics
 
-uc_join_beginner_table -u-> uc_join_table  : <<extends>>
-uc_delete_event_channel -l-> uc_close_event : <<extends>>
-uc_table_invite_guest_plyer -u-> uc_table_invite_plyer : <<extends>>
+uc_join_beginner_table -r-> uc_join_table  : <<extends>>
+uc_delete_event_channel -r-> uc_close_event : <<extends>>
+uc_table_invite_guest_plyer -r-> uc_table_invite_plyer : <<extends>>
 
 uc_link_guild ..> discord : <<include>>\n bot added to guild
 
@@ -83,26 +79,77 @@ uc_host_table .. uc_sync_table : <<include>>
 uc_join_table .. uc_sync_table : <<include>>
 uc_table_invite_plyer .. uc_sync_table : <<include>>
 ----
+
 .use cases
+Actors:
+
+* Player is the base role of an authenticated user
+* GM - Game Masters are an extension of players. They are able to host tables
+* Guild Admins mange the guild, they inherit the functionality of GM and players.
+
 |===
-|Case |Description |involved Roles
-|Log in with Discord(WEB) | |
-|Manage player profile | |
-|Event & table statistics | |
-|View event lineup | |
-|Create event | |
-|Manage event | |
-|Close event | |
-|Delete event channel | |
-|Register/Join an event | |
-|Host / Manage table | |
-|join / switch table | |
-|Quick Action Join beginner table | |
-|invite player to table | |
-|add guest player to table | |
-|Link guild to system | |
-|Sync event channel and message | |
-|Sync table thread and message | |
+|Case |Description |Involved Roles
+|Log in with Discord (WEB) |
+Authenticate in the web GUI with Discord OAuth2.
+
+The first login creates the player in the app using the Discord ID, handle and avatar; later logins reuse that player. | Player, GM, Guild Admin
+
+|Manage player profile |
+Edit the player's display name, spoken languages and experience level for use when organizing events and tables. | Player, GM, Guild Admin
+
+|Event & table statistics |
+View guild statistics for a date range, including events, tables hosted, seats filled and distinct players, with table counts broken down by DM. | Guild Admin
+
+|View event lineup |
+View a guild's event calendar by date range or a single event's details, including table occupancy, seated players and unseated players.
+
+This view is available in the web and in the dedicated discord channel. | Player, GM, Guild Admin
+
+|Create event |
+Create an event for the guild.
+
+A guild can have at most one event per date or period. The event is synchronized to Discord | Guild Admin
+|Manage event |
+Edit or cancel a guild event. Changes are synchronized to its Discord channel. | Guild Admin
+
+|Close event |
+Close an event. Events also close automatically after their date has passed.| Guild Admin
+
+|Delete event channel |
+Automatically delete the event's Discord channel when the event is canceled or closed; this is a system action dependent on "Close Event" |
+
+|Register / Join an event |
+Register for an event. A player can register only once per event. | Player
+
+|Join / switch table | Join an available table, switch tables, or leave a table and remain registered as unseated. Players cannot join a full table. | Player
+
+|Quick Action Join beginner table |
+“Join Beginner Table” action to join a beginner-audience table, subject to the normal registration and seating rules. | Player
+
+|Host / Manage table |
+Hosting table for an event, edit or cancel it.
+
+A GM remove a seated player from a table.
+| Game Master
+
+|Invite player to table |
+A GM can invite an unseated player to their table | Game Master
+
+|Add guest player to table |
+Extend the table-invite flow to add a guest player - a player without an account. This is to support addon's and players without an account. | Game Master
+
+|Link guild to system |
+Link a Discord guild to the Crawl Roster.
+
+When the bot is added; changes to the guild are synchronized.
+The guild is registered in the system.
+| Guild Admin
+
+|Sync event channel and message |
+Automatically create an event text channel under the configured category with a pinned summary, and update it when event or registration data changes. |
+
+|Sync table thread and message |
+Automatically create a public Discord thread for each table with a pinned message, and update it when table or registration data changes. |
 |===
 
 === Domain Model
