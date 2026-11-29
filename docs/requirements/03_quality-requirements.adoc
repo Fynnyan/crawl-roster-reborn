@@ -1,34 +1,24 @@
 [[section-quality-requirements]]
 == Quality Requirements
 
-ifdef::req42help[]
-[role="req42help"]
-****
-.Content
-Quality requirements are the "how" to the "what" - qualitative definitions or precisions of the functional requirements.
+=== Functional Suitability / Flexibility
 
-.Motivation
-Our experience shows: Quality requirements are (unfortunately) still severely underestimated, not only in the agile world. Everyone wants good quality products and services, but only a few make it explicit what exactly is meant by this.
+The app should support multiple guild (multi-tenancy) with managing and organizing the events.
+For this the plattform needs to provide the required functionality and behavior as expected from it’s users.
 
-Some quality requirements (such as response times) can perhaps be integrated directly into a story (or added as an acceptance criterion). However, the vast majority of quality requirements relate to many, if not all, of the functional requirements in the product backlog.
+Interactions should be clear for the users, behavior and actions should be clear and understandable as the users have different levels of know-how regarding the plattform, the organization and to technology.
 
-Therefore, as a product owner, you need somewhere to specify and assign the desired qualities of your products and services. For this activity, industry-proven checklists (such as ISO 25010 and others) are available to help you quickly identify and manage the most important categories.
+The plattform should provide the users, admins and organizers a certain amount of flexibility
+as last minute changes are a common occurrence and the plattform should not hinder the process.
 
-.Notations/Tools
-Simple textual scenarios, possibly structured according to the sections of Q42, or the ISO 25010 quality tree, or according to VOLERE.
+=== Maintainability
 
-// .More Information
-//
-// https://docs.req42.de/section-xxx in the online documentation
+The application is build and maintained by a small group of devs in their spare time.
+There is a small budget in time and material so the plattform should be easy to maintain,
+avoid complexity when possible and not use "obscure" or experimental technology.
 
-****
-endif::req42help[]
+=== Reliability
 
-_< quality requirement or scenario 1>_ :
-_<Link to functional requirements or scope for this quality >_
-
-_< quality requirement or scenario 2>_ :
-_<Link to functional requirements or scope for this quality >_
-
-_< quality requirement or scenario 3>_ :
-_<Link to functional requirements or scope for this quality >_
+The application is build and maintained by a small group of devs in their spare time.
+So the app should observ a zero to low failure rate, provide fault tolerance when discord API is not available
+and require zero to low dev support as the possible "SLA" is best effort.
