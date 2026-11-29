@@ -7,7 +7,7 @@ Decisions that where made during the process of creating, managing and processin
 === RDR-1 - documentation
 
 Documentation of the requirements with the rec42 framework is too grand and would result in an overblown document.
-Also the rec42 has a string opinion on agile development within a scrum team and is unfortunate, at the moment,
+Also the rec42 has a string opinion on agile development within a scrum team and is, unfortunately, at the moment,
 not that well documented. There are some guidelines in the provided templates but not in the same scope as arc42 provides.
 
 We use a simpler structure that is better suited for the project.
