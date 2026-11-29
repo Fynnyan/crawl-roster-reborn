@@ -12,8 +12,8 @@ skinparam note {
 "User / GM / Admin" as usr
 
 package Crawl-Roster as cr {
-    [Crawl-Roster Backend] as cr_be  #LightBlue
-    [Crawl-Roster Web] as cr_web  #LightBlue
+    [Crawl-Roster Backend] as cr_be  #LightGreen
+    [Crawl-Roster Web] as cr_web  #LightGreen
     () "REST API" as cr_api
 }
 
