@@ -1,6 +1,5 @@
 == Functional Requirements
 
-[discrete]
 === General overview with use cases
 
 .use cases - overview of the functionality
@@ -154,56 +153,155 @@ Automatically create a public Discord thread for each table with a pinned messag
 
 === Domain Model
 
+.Domain model of the app
 [plantuml]
 ----
-class Event
-class Table
-class User
-class Bot
+hide empty members
+hide circle
+left to right direction
+
+class Guild {
+    Name
+    Guild Discord ID
+    Discord Role Mapping
+}
+
+class Player {
+    Name
+    Discord ID
+    Discord Handle
+    Languages
+}
+
+class "Guild Membership" {
+    Has Admin Role
+    Has GM Role
+}
+
+class Event {
+    Name
+    Description
+    Location
+    Category: General | System of the Month
+    Start Date: Date & Time
+    End Date: Date & Time
+}
+
+class Table {
+    Title
+    Description
+    Game Masters
+    Table Language
+    Size - Player Maximum
+    Level Range
+    Game System
+    Audience: Beginner, Regular
+}
+
+Guild "1" -d- "1..n"  "Guild Membership" : has multiple members
+"Guild Membership" "1..n" -- "1" Player : player has one or more memberships
+Guild "1" -- "0..n" Event : organizes
+Event "1" -- "0..n" Table : has
+Player -- "0..n" Table : Joined as Player
+Player -- "1..n" Table : Hosting as GM
+
 ----
 
-[discrete]
-=== App Roles
+=== Application Roles and Permissions
 
+==== Roles
+
+The applications has the following internal roles that are mappe to the roles of the integrated systems i.e the Discord roles that can be defined and different per server.
 |===
 |Role | Description | Features
-|Plyer | Player ist the basic role of an authorized user. | A user with this role:
-See the events, join/leave an event, join/leave a table
-|Game Master | A GM is the creator / manager / host of a table/group in an event | A user with this role:
-Can host a table in an event, organizes an manages a table, can invite players to their table
-|Admin | Admin of the (Discord) guild  | A user with this role:
+|Plyer |
+Player ist the basic role of an authorized user. For this role there is no mapping.
+| A user with this role can
+
+See the events, join / leave an event, join / leave a table.
+
+|Game Master |
+A GM is the creator / manager / host of a table in an event
+
+This role is mapped to the server defined / configured role for their DMs
+| A
+user with this role:
+
+Can host a table in an event, organizes an manages a table, can invite players to their table.
+
+|Guild Admin | Admin of the guild
+This role is mapped to the build in discord admin role
+| A user with this role:
+
 Manages the guilds and bot integration related data, can see the event statistics
 |===
 
-
-[discrete]
 ==== Guest Users
 
-1. There are no guest users. All actions require a logged user.
-2. Actions via bot always imply a logged user else they would have no access to the server
+* There are no guest users. All actions require a logged-in user.
+* Actions via bot always imply a logged user else they would have no access to the integrated systems i.e the Discord server
+
+=== Login & Authorization
+
+* Users can log in with Discord's SSO via OIDC in the Web GUI
+* The first login creates a `Player` from the Discord-ID. Uses the profile information
+** The discord handle is stored and used as name
+* On a login the `Player` data data is updated.
+* At login, the system reads the user's Discord guilds. For each `Guild` that is linked
+and where the user is a member of, it records their `Guild Membership` and roles within the guild.
+
+=== Localization and Languages
 
 [discrete]
-=== Login
+==== Localization
 
-1. Users can log in with Discord's OAuth2 in the Web GUI
-2. The first login creates a player from the Discord ID, handle and avatar. Later logins reuse that player.
-3. At login, the system reads the user's Discord guilds. For each linked guild the user belongs to, it records their membership and whether they are an admin there.
+The apps langauge is **English**. This due mixed audience, English is used as common language for text, messages and the UI.
 
 [discrete]
+==== Language Selection
+
+The app uses the following langauges in selections e.g. player profile, table lange to aide in the organization process.
+
+* Swiss German - represented by the Swiss flag
+* German - represented by the German flag
+* English - represented by the UK flag
+* French - represented by the French flag
+* Italian - represented by the Italian flag
+
 === Player profile
 
-1. Players can edit their profile
-2. A profile consist of the following data
-    * display name
-    * spoken languages - none or multiple selections possible
-    * player experience / level
-3. The profile supports the following languages:
-    * Swiss German, German, English, French, Italian, Romansh
-4. The profile supports the following experience labels:
-    * Beginner, Intermediate, Game Master
+Players can manage their profile in the web and via bot command.
 
-[discrete]
-=== Guild management
+.Profile Attributes
+[options="header"]
+|===
+|Attribute | Description
+|System-ID | Unique id to the app
+|Discord-ID | User id in Discord, uses the https://docs.discord.com/developers/reference#snowflakes[Snowflake] format.
+|Discord Handle | Username in Discord - not unique across Discord.
+|Name | Display name, separate than the
+|Spoken languages | None or multiple selections of the defined <<_language_selection>>
+|===
+
+=== Guild & Guild management
+
+A guild should be able to exist and function in the system without a link, an integration. But the main use case is the integration with Discord.
+
+.Guild attributes
+[options="header"]
+|===
+|Attribute | Description
+|System-ID | Unique id to the app
+|Discord-ID | Guild id in Discord, uses the https://docs.discord.com/developers/reference#snowflakes[Snowflake] format.
+|Name | Guild name
+
+Following the Discord restrictions:
+2-100 characters, excluding trailing and leading whitespace
+
+If the guild is linked, synced with the integrated system.
+|===
+
+==== Link a guild
 
 1. When the bot is added to a Discord guild, that guild is linked to the server.
 2. Guild renames in Discord are synced to the linked guild.
@@ -234,7 +332,7 @@ Manages the guilds and bot integration related data, can see the event statistic
 4. A player cannot host a table and also be registered as a player in the same event.
 
 [discrete]
-=== Player registration and seating
+=== Player event registration and seating
 
 1. A player can register for an event, optionally choosing a DM's table, and can cancel their own registration.
 2. A player cannot register twice for the same event.
@@ -244,7 +342,6 @@ Manages the guilds and bot integration related data, can see the event statistic
 6. Users can only create, change or cancel their own registrations. The exceptions are DM invites and removals.
 7. The event view shows each table's occupancy, its seated players and the unseated players.
 
-[discrete]
 === Discord bot integration
 
 1. The bot is only active when a bot token is configured.
