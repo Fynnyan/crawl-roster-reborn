@@ -79,13 +79,13 @@ uc_join_table .. uc_sync_table : <<include>>
 uc_table_invite_plyer .. uc_sync_table : <<include>>
 ----
 
-.use cases
-Actors:
-
+.Actors
 * Player is the base role of an authenticated user
 * GM - Game Masters are an extension of players. They are able to host tables
 * Guild Admins mange the guild, they inherit the functionality of GM and players.
 
+.Use Case Descriptions
+[cols="2,3,1",options="header"]
 |===
 |Case |Description |Involved Roles
 |Log in with Discord (WEB) |
@@ -188,7 +188,7 @@ class Event {
 }
 
 class Table {
-    Title
+    Name
     Description
     Game Masters
     Table Language
@@ -209,9 +209,15 @@ Player -- "1..n" Table : Hosting as GM
 
 === Application Roles and Permissions
 
+[#_roles]
 ==== Roles
 
 The applications has the following internal roles that are mappe to the roles of the integrated systems i.e the Discord roles that can be defined and different per server.
+
+These roles are per `Guild` and described as `Guild Memberships`.
+
+.Role descriptions
+[cols="1,2,2"options="header"]
 |===
 |Role | Description | Features
 |Plyer |
@@ -255,9 +261,10 @@ and where the user is a member of, it records their `Guild Membership` and roles
 [discrete]
 ==== Localization
 
-The apps langauge is **English**. This due mixed audience, English is used as common language for text, messages and the UI.
+The apps langauge is **English**.This due mixed audience, English is used as common language for text, messages and the UI.
 
 [discrete]
+[#_language_selection]
 ==== Language Selection
 
 The app uses the following langauges in selections e.g. player profile, table lange to aide in the organization process.
@@ -268,12 +275,19 @@ The app uses the following langauges in selections e.g. player profile, table la
 * French - represented by the French flag
 * Italian - represented by the Italian flag
 
-=== Player profile
+=== Player
+
+A player is a member of one or multiple guilds.
+The can switch between guilds and see the events of the selected guild and can act within that guild.
+
+A placer can have the roles per Guild as describe in <<_roles>>.
+
+==== Player profile
 
 Players can manage their profile in the web and via bot command.
 
 .Profile Attributes
-[options="header"]
+[cols="1,2",options="header"]
 |===
 |Attribute | Description
 |System-ID | Unique id to the app
@@ -288,7 +302,7 @@ Players can manage their profile in the web and via bot command.
 A guild should be able to exist and function in the system without a link, an integration. But the main use case is the integration with Discord.
 
 .Guild attributes
-[options="header"]
+[cols="1,2",options="header"]
 |===
 |Attribute | Description
 |System-ID | Unique id to the app
@@ -303,35 +317,147 @@ If the guild is linked, synced with the integrated system.
 
 ==== Link a guild
 
-1. When the bot is added to a Discord guild, that guild is linked to the server.
-2. Guild renames in Discord are synced to the linked guild.
-3. Users can see the linked guilds and switch between them in the web app.
-4. Guild statistics can be viewed for a date range: events, tables hosted, seats filled and distinct players. Statistics are also given per DM.
+When the bot is added to a Discord guild, that guild is linked to the app. This is the main way to create a guild.
 
-[discrete]
-=== Event Management
+Linking an existing guild is not possible, not a supported feature at the moment.
 
-1. Event creation, editing, closing and cancelling are restricted to admins of that guild.
-2. Each guild has at most one event per date.
-3. Anyone can view a guild's calendar filtered by date range, and the details of a single event.
-4. A Event is automatically closed after the event date has passed
+Once linked, changes to the guild are synced i.e a guild rename in Discord is synced to the linked guild.
 
-[discrete]
+==== Role Mappings
+
+For the guild specific roles of `Guild Admin` and `Game Master` a mapping between the systems is needed.
+
+In the case of Discord `Guild Admin` maps to the discord guild admin. This is a defined role in Discord.
+
+For the `Game Master` role a mapping mechanism is needed as Discord (and other Systems) has no such role. But Discord allows to create server specific custom roles. https://docs.discord.com/developers/topics/permissions#role-object[Discord Developer Docs > Role]
+
+These are used by Discord to organize a guild and such there is usually one or more roles that match the `Game Master` role.
+
+[plantuml]
+----
+hide empty members
+left to right direction
+
+skinparam nodesep 10
+skinparam ranksep 20
+
+skinparam objectBackgroundColor #FFFFFF
+
+skinparam note {
+    backgroundColor none
+    borderColor none
+}
+
+rectangle "Discord Guild Roles" #lightblue {
+    object "Game Master" as gm_disc
+    object "Dungeon Master" as dm_disc
+    object "Host" as lm_disc
+}
+
+rectangle "App Role" #lightgreen  {
+    object "Game Master" as gm_app
+}
+
+note "mapping configuration for guild\nusing the technical role id" as m_note
+
+gm_disc -r- m_note
+dm_disc -r- m_note
+lm_disc -- m_note
+m_note -- gm_app
+----
+==== Statistics
+
+`Guild admins``  can view statistics of their guild. Data regarding the guild, the events and the hosted tables.
+
+===== Guild Statistics
+.Metrics
+* Number of memberships
+* Number of `Game Masters`
+* Number of `Guild Admins`
+
+===== Event Statistic
+
+It is possible to view the statistics of the events and the tables of these.
+
+The statistics can be viewed for a date range in which events where organized.
+
+Available are the number of events, tables hosted, seats filled and distinct players. Statistics are also given per DM.
+
+.Metric Details
+[cols="1,2",options="header"]
+|===
+|Datapoint | Description
+|Event Count | Number of events organized within the date range.
+|Tables hosted | Total amount of tables hosted.
+|Joined Players | Number of people, players that attended the events.
+|Distinct Players | Distinct number of players that attended the events.
+|Datapoint per GM a| For each `Game Master` that hosted a table in an event for the given period the following date is available
+
+* Tables hosted
+* Players at their table
+* Distinct players at their table
+|===
+
+=== Event & Event Management
+
+Any guild member can view a guild's event calendar filtered by date range, and the details of a single event.
+
+==== Event Management
+
+`Guild Admin`s can manage events of their guild. This includes event creation, editing, closing / cancellation
+
+**Restrictions**
+
+* Each guild has at most one event per date.
+
+**Event Cancellation**
+
+In case an event is canceled it is removed completely removed form discord and the app.
+
+**Event Closing**
+
+Closed events can no longer be edited but in Discord their channels and table threads are still available until an admin or the system deletes it. There is no restriction for those in Discord.
+
+The chanel deletion event is not immediately emitted. This allows the players to still view the old messages and references of previous events / tables.
+
+The system manages the channels and will emit a update or delete event depending on the actions taken and the guilds configuration.
+
+.General
+* An event can be closed on or after the event date.
+* A closed event can no longer be edited
+* A closed event can be reopened regardless the defined date
+* For a closed event a delete discord chanel event can be triggerd.
+
+.Automations
+* A event is automatically closed by the system after the event date has passed.
+* For a closed event a discord delete cannel event is triggered after the guilds configured TTL for events is passed. The default is 6 months.
+
 === Hosting Tables
 
-1. Admins can decide if all players can host a table or only GM marked roles
-2. A logged-in player can host one table per event as DM, and can edit or cancel it.
-3. A table has these fields:
-    * adventure title
-    * description
-    * game system
-    * language
-    * player limit
-    * level range
-    * audience (Beginner or Regular)
-4. A player cannot host a table and also be registered as a player in the same event.
+A `Game Master` can host a table for an event. They can only host one table per event.
+Also a `Game Master` cannot host a table and also be registered as a player in the same event.
 
-[discrete]
+.Table Attributes
+[cols="1,2",options="header"]
+|===
+|Attribute |Description
+|Name | Name of the table, usually the adventure's title
+|Description |Description of the table with details / information about it.
+|Game System |Name of the used game system or rules
+|Language| Spoken language of/at the Table.
+
+Single selection from one of the defined <<_language_selection>>
+
+Default: Swiss German
+|Table Size | Size of the table, number of player seats at the table.
+|Level Range | Optional character level range that is played at the table.
+
+e.g. 1 - 3 (suited for level 1 to 3), 4 - 4 (only for level 4)
+|Audience | The intended audience of the table. For example if it's a beginner friendly table that offers support for newcomers.
+
+Value of: Beginner, Regular
+|===
+
 === Player event registration and seating
 
 1. A player can register for an event, optionally choosing a DM's table, and can cancel their own registration.
@@ -352,16 +478,4 @@ If the guild is linked, synced with the integrated system.
 6. These messages are updated automatically when events, tables or registrations change.
 7. Messages are rendered from templates and limited to 2000 characters.
 8. Messages carry buttons: Sign Up, Cancel, Join Beginner Table, Join Table and Leave Table. Button clicks register or unregister the player and get an ephemeral reply.
-
-[discrete]
-=== Event Statistic
-
-Guild admins can view the statistics of the events and the tables of these.
-
-.Common Metrics
-* How many tables a GM hosted, how many tables where hosted grouped by DM.
-* how many players attended an event, how many table per event.
-* ...
-
-
 
