@@ -9,7 +9,7 @@ left to right direction
 actor "Player" as player
 actor "Game Master" as gm
 actor "Guild Admin" as admin
-rectangle "<<system>>\n  Discord" as discord
+rectangle "<<system>>\n  Discord" as discord #LightBlue
 
 player <|-- gm
 admin --|> gm
@@ -31,10 +31,10 @@ rectangle "Crawl Roster" {
 
     ' tables
     usecase "Host / Manage table" as uc_host_table
-    usecase "join / switch table" as uc_join_table
+    usecase "Join / switch table" as uc_join_table
     usecase "Quick Action\n Join beginner table" as uc_join_beginner_table
-    usecase "invite player to table" as uc_table_invite_plyer
-    usecase "add guest player to table" as uc_table_invite_guest_plyer
+    usecase "Invite player to table" as uc_table_invite_plyer
+    usecase "Add guest player to table" as uc_table_invite_guest_plyer
 
     ' bot / background
     together {
@@ -65,7 +65,7 @@ uc_join_beginner_table -r-> uc_join_table  : <<extends>>
 uc_delete_event_channel -r-> uc_close_event : <<extends>>
 uc_table_invite_guest_plyer -r-> uc_table_invite_plyer : <<extends>>
 
-uc_link_guild ..> discord : <<include>>\n bot added to guild
+uc_link_guild ..> discord : <<include>>\n bot added to discord guild
 
 uc_sync_events <..> discord : <<include>\n bot interaction
 uc_create_event .. uc_sync_events : <<include>>
@@ -80,8 +80,8 @@ uc_table_invite_plyer .. uc_sync_table : <<include>>
 ----
 
 .Actors
-* Player is the base role of an authenticated user
-* GM - Game Masters are an extension of players. They are able to host tables
+* Player is the base role of an authenticated user.
+* GM - Game Masters are an extension of players. They are able to host tables.
 * Guild Admins mange the guild, they inherit the functionality of GM and players.
 
 .Use Case Descriptions
@@ -202,17 +202,28 @@ Guild "1" -d- "1..n"  "Guild Membership" : has multiple members
 "Guild Membership" "1..n" -- "1" Player : player has one or more memberships
 Guild "1" -- "0..n" Event : organizes
 Event "1" -- "0..n" Table : has
-Player -- "0..n" Table : Joined as Player
-Player -- "1..n" Table : Hosting as GM
+Player ---- "0..n" Table : Joined as Player
+Player ----- "0..1" Table : Hosting as GM
 
 ----
+
+.Domain Model description
+[cols="1,2",options="header"]
+|===
+|Entity | Description
+|Guild | The organizational entity. Contains the necessary configurations to link the app guild to the Discord guild.
+|Guild Membership | Relational entity that describes the membership of an player and their roles/permissions within a guild.
+|Player | User and member of the guild. Can be part of multiple guilds. They have minimal profile that supports the coordination of events/tables.
+|Event | An event hosted by the guild - an evening of fun and games. Accessible within discord, data changes are synced.
+|Table | The individual table, group of people that play together an adventure for the duration of the event.
+|===
 
 === Application Roles and Permissions
 
 [#_roles]
 ==== Roles
 
-The applications has the following internal roles that are mappe to the roles of the integrated systems i.e the Discord roles that can be defined and different per server.
+The applications has the following internal roles that are mapped to the roles of the integrated systems i.e the Discord roles that can be defined and different per server.
 
 These roles are per `Guild` and described as `Guild Memberships`.
 
@@ -269,11 +280,17 @@ The apps langauge is **English**. This due mixed audience, English is used as co
 
 The app uses the following langauges in selections e.g. player profile, table lange to aide in the organization process.
 
-* Swiss German - represented by the Swiss flag
-* German - represented by the German flag
-* English - represented by the UK flag
-* French - represented by the French flag
-* Italian - represented by the Italian flag
+.Available Langauges
+[cols="1,1,2",options="header"]
+|===
+|Langauge | ISO 639-3 | Notes
+|Swiss German | `gsw` | represented by the Swiss flag - 🇨🇭
+|German | `deu` | represented by the German flag - 🇩🇪
+|English | `eng` | represented by the UK flag - 🇬🇧
+|French |`fra` | represented by the French flag - 🇫🇷
+|Italian |`ita` | represented by the Italian flag - 🇮🇹
+|===
+
 
 === Player
 

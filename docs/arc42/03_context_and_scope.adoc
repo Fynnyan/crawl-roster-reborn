@@ -17,7 +17,7 @@ package Crawl-Roster as cr {
     () "REST API" as cr_api
 }
 
-[Discord] as disc
+[Discord] as disc #LightBlue
 () "Discord IDP" as idp
 () "Discord client" as dc
 () "Discord Bot API" as api
@@ -45,9 +45,9 @@ note "Authenticate and\n Authorize User" as cr_be_idp
 cr_be -- cr_be_idp
 cr_be_idp --> idp
 
-note "Data sync\nand interaction via the gateway" as cr_be_api
-cr_be <-d- cr_be_api
-cr_be_api -> api
+note "Data sync\nand interaction via the gateway API" as cr_be_api
+cr_be <.d. cr_be_api
+cr_be_api .> api
 
 ----
 
@@ -56,11 +56,14 @@ cr_be_api -> api
 |Crawl-Roster Web | Website that provides a web view for the user and provides access to functionality that has no place in the context of the bot.
 |Crawl-Roster Backend | Core of the system that implements the business logic, persistence and integrates with the Discord APIs
 |Discord IDP | The app doesn't implement their own IDP, is connected to discord via a dedicated OIDC client.
-|Discord Bot API | The Discord Bot API that is integrated by the core component. The API is used to interact with the dedicated bot and sync the date between the two systems. Process events via the gateway.
+|Discord Bot API | The Discord Bot API that is integrated by the core component.
+
+The API is used to interact with the dedicated bot and sync the date between the two systems.
+Process events via the gateway socket API.
 |Discord Client | The web or native client of Discord.
 
 The guild has it's own Discord Server where they organize the community and the events.
 
-Users can see the the scheduled events, join an Event and a group within an event.
+Users can see the the scheduled events, join an Event and a table within an event.
 |===
 

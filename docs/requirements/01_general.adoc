@@ -23,7 +23,7 @@ as last minute changes are a common occurrence and the plattform should not hind
 The organization and the maintenance of the app is done by hobbyists.
 The current and the new app is and will be maintained by a small group of devs in their spare time.
 
-So the app should observe a low failure rate, provide a degree of fault tolerance when discord integration is not available.
+So the app should observe a low failure rate, provide a degree of fault tolerance when the discord integration is not available.
 
 === Maintainability
 
@@ -32,7 +32,7 @@ that requires low developer operational oversight.
 
 == Scope
 
-The application should be a companion app that enables the organization and management of events and the groups within an event for role-playing earnings.
+The application should be a companion app that enables the organization and management of events and the groups within an event for role-playing eavnings.
 
 .system context
 [plantuml]
@@ -46,8 +46,8 @@ skinparam note {
 }
 
 actor "User / GM / Admin" as usr
-rectangle "Crawl-Roster" as cr
-rectangle "Discord" as disc
+rectangle "Crawl-Roster" as cr #LightGreen
+rectangle "Discord" as disc #LightBlue
 
 note "Direct interaction with the app.\nOrganize events, groups.\nUsing non bot features." as usr_cr
 
