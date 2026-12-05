@@ -18,6 +18,7 @@ The Craw-Roster integrates with Discord via a Discord-Bot and provides the follo
 * Synchronization between the app and the Discord Server. Events and groups per are available in the web and in Discord as event-channels where users organize themselves and their tables.
 * Users don’t need a dedicated account for the app, Discord is used as IDP and the application integrates via OIDC.
 
+[#_quality_goals]
 === Quality Goals
 
 ==== Functional Suitability / Flexibility
