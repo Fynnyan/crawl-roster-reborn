@@ -318,6 +318,8 @@ Players can manage their profile in the web and via bot command.
 
 A guild should be able to exist and function in the system without a link, an integration. But the main use case is the integration with Discord.
 
+For version 1.0 the only way a guild can be created by an user is via the "Link a guild via Discord" feature.
+
 .Guild attributes
 [cols="1,2",options="header"]
 |===
@@ -332,13 +334,32 @@ Following the Discord restrictions:
 If the guild is linked, synced with the integrated system.
 |===
 
-==== Link a guild
+==== Link a guild via Discord
 
 When the bot is added to a Discord guild, that guild is linked to the app. This is the main way to create a guild.
 
 Linking an existing guild is not possible, not a supported feature at the moment.
 
-Once linked, changes to the guild are synced i.e a guild rename in Discord is synced to the linked guild.
+Once linked, changes to the guild are synced i.e. a guild rename in Discord is synced to the linked guild.
+
+.Linking process
+[plantuml]
+----
+start
+:Discord guild admin - log-in web app;
+:Executes "Link Discord Guild" action in web;
+:Admin receives installation link for Discord;
+:App fetches discord guild data, validation and creates guild;
+:Admin configures guild - role mapping, declares event channels;
+:Guild is linked;
+end
+----
+
+**Limitations**
+
+The application implements a maximum amount of guilds that can be linked. This is to prevent the overload of the system, manage resources and avoid reaching the hard limit of 100 linked guids after witch the app/bot needs to be verified.
+
+https://support-dev.discord.com/hc/en-us/articles/23926564536471[Discord Documentation]
 
 ==== Role Mappings
 
@@ -521,7 +542,7 @@ To add a guest the DM must enter the guest's name.
 
 The application manages, has only one bot, the bot can be part of multiple Discord servers.
 
-Via the bot the data of the guild, events, tables and players is synchronized with the https://docs.discord.com/developers/events/overview[Discord's Ggateway API]
+Via the bot the data of the guild, events, tables and players is synchronized with the https://docs.discord.com/developers/events/overview[Discord's Gateway API]
 
 ==== Cannels and messages
 
@@ -533,3 +554,7 @@ Messages can carry buttons like. Sign Up, Cancel, Join Beginner Table. On usage 
 
 These actions are supported and implemented with
 https://docs.discord.com/developers/link-previews/component-embeds[component-embeds]
+
+==== App discovery
+
+The Bot aka. app in Discord is not "publicly" listed, is not added to the app directory. So it will not be listed in discord itself. The Bot is still public but the registration link is provided by the web app, see <<_link_a_guild_via_discord>>
