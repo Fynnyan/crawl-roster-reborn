@@ -1,38 +1,76 @@
 == Architecture Decisions
 
-[SIDEBAR]
-****
-Contents
+[cols="1,2",options="header"]
+|===
+|ADR|Title
+|<<adr_1,ADR-1>>|Use H2 as Application Database
 
-Important, expensive, large scale or risky architecture decisions
-including rationales. With "decisions" we mean selecting one
-alternative based on given criteria.
+|===
 
-Please use your judgement to decide whether an architectural decision
-should be documented here in this central section or whether you better
-document it locally (e.g. within the white box template of one building
-block).
+[#adr_1]
+=== ADR-1 Use H2 as Application Database
 
-Avoid redundancy. Refer to section 4, where you already captured the
-most important decisions of your architecture.
+The application needs to persist guilds, memberships, player profiles, events and tables.
 
-Motivation
+Simplicity, maintainability and ressource cost are important for the maintainers.
 
-Stakeholders of your system should be able to comprehend and retrace
-your decisions.
+The old platform used H2 file based for it's persistence. During the operation of the old platform the H2 db never proved to be an issue.
 
-Form
+**Alternatives**
 
-Various options:
+PostgreSQL was considered as an alterative. The maintainers are familiar with with this Database.
 
-* ADR (https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions[Documenting Architecture
-Decisions])
-for every important decision
-* List or table, ordered by importance and consequences or:
-* more detailed in form of separate sections per decision
+[cols="1,2,2",options="header"]
+|===
+|Aspect |H2 |PostgreSQL
+|Features used in the app:
 
-Further Information
+RDB, transaction, indices, constraints.
+|covers demand
+|covers demand
 
-See https://docs.arc42.org/section-9/[Architecture Decisions] in the
-arc42 documentation. There you will find links and examples about ADR.
-****
+|Basic Data structures, enums, array types and JSON support.
+|Supports Standard SQL types, arrays and JSON.
+Supports domain types
+
+|Supports Standard SQL types, arrays and JSON.
+Supports domain types
+
+Also supports the performance wise "better" JSONB type and range types
+
+|Performance
+|Embedded in the server, avoids network overhead.
+Suitable for a small to medium workload. Supports only one connection.
+
+|Designed for concurrent workloads, larger deployments and datasets. Optimized for enterprise-grade use cases.
+
+|Hosting
+|Runs inside/alongside the backend server.
+file-based data needs persistent storage.
+Requires minimal additional resources, only storage
+
+|Runs as a separate server or managed service.
+Requires dedicated CPU and RAM to run the service - additional costs.
+
+|Maintenance
+|Backups are included in storage backups. Easily automated, is just a single file.
+
+Backups and recovery still need some planning.
+|More operational setup, including upgrades and backups; managed hosting could reduce the effort.
+|===
+
+==== Decision
+
+H2 is used for simplicity instead of PostgreSQL and reduced cost and complexity.
+
+H2 covers the required functionality. So there is no technical limit for the DB schema.
+
+With old platform the maintainers have good experiences with the H2 setup and didn't run into any problems.
+
+If the need arises it will be possible to migrate to another DB as the app doesn't need engine specific features.
+
+==== Consequences
+
+If the plattform, the usage further grows than the current usage, it could to lead to a problem as the setup with H2 scales badly. This is a lesser concern as there is enough room to grow.
+
+The DB scheme needs to be managed to avoid a drift. This was already planned with the use of Flyway to version the DB schema in the repository.
