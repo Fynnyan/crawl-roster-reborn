@@ -1,60 +1,151 @@
 == Cross-cutting Concepts
 
-[SIDEBAR]
-****
-Content
+=== DB Schema
 
-This section describes crosscutting concepts (practices, patterns,
-regulations or solution ideas). Such concepts are often related to
-multiple building blocks. They may include many different topics, such
-as the topics shown in the following diagram:
+[plantuml]
+----
+hide circle
+<style>
+note {
+    BackGroundColor none
+    LineColor  none
+}
+</style>
 
-.Possible topics for crosscutting
-concepts
-image::images/08-concepts-EN.drawio.png[Possible topics for crosscutting
-concepts]
+rectangle Legend  {
+    note "🗝️ - primary key\n🔗️ - foreign key\nℹ️ - index" as l_markers
+    note "By default all columns are not null,\n nullable columns are marked with 'null'" as l_null
+}
 
-Motivation
+enum app_roles <<enum>> {
+    PLAYER
+    GUILD_ADMIN
+    GAME_MASTER
+}
 
-Concepts form the basis for _conceptual integrity_ (consistency,
-homogeneity) of the architecture. Thus, they are an important
-contribution to achieve inner qualities of your system.
+enum table_audience <<enum>> {
+    BEGINNER
+    REGULAR
+}
 
-This is the place in the template that we provided for a cohesive
-specification of such concepts.
+entity discord_snowflake <<domain type>> {
+    varchar(100)
+    --
+    comment "a snowflake id\nused by discord for their entities."
+}
 
-Many of these concepts relate to or influence several of your building
-blocks.
+enum language <<enum>> {
+    GSW - swiss german
+    DEU
+    ENG
+    FRA
+    ITA
+    comment: "iso 639-3 language codes"
+}
 
-Form
+entity guild {
+    guild_id: UUID 🗝️
+    __
+    name: varchar(100)
+    discord_id: discord_snowflake, unique, null
+}
 
-The form can be varied:
+entity guild_role_mapping {
+    guild_id: UUID 🗝️🔗
+    app_role: app_role 🗝️
+    --
+    external_role_name: varchar(100),\ncomment "100 char discord limit"
+    external_role_id: discord_snowflake
+}
 
-* concept papers with any kind of structure
-* example implementations,especially for technical concepts
-* cross-cutting model excerpts or scenarios using notations of the
-architecture views
+entity guild_event_category {
+    category_id: UUID 🗝️
+    --
+    guild_id: UUID 🔗
+    event_category: varchar(50)
+    external_channel_name: varchar(100),\ncomment "100 char discord limit"
+    external_channel_id: discord_snowflake, unique
+}
 
-Structure
+entity player {
+    player_id: UUID 🗝️
+    --
+    player_name: varchar(100)
+    discord_id: discord_snowflake, unique, null
+    discord_handle: varchar(100), null
+    discord_avatar: varchar(255), null
+    spoken_languages: language[], default empty
+}
 
-Pick *only* the most-needed topics for your system and assign each a
-level-2 heading in this section (e.g. 8.1, 8.2 etc).
+entity guild_membership {
+    player_id 🗝️🔗
+    guild_id 🗝️🔗
+    --
+    is_admin: bool
+    is_game_master: bool
+}
 
-DO NOT ATTEMPT to cover all of the topics of the aforementioned diagram.
+entity event {
+    event_id: UUID 🗝️
+    --
+    guild_id: UUID 🔗
+    event_category_id: UUID 🔗
+    event_name: varchar(100)
+    event_description: varchar(2000)
+    event_location: varchar(100), null
+    event_start: timestampz ℹ️
+    event_end: timestampz ℹ️
+    event_closed: bool default false
+}
 
-Further Information
+entity event_table {
+    table_id: UUID 🗝️
+    --
+    event_id: UUID 🔗
+    table_name: varchar(100)
+    table_description: varchar(2000)
+    game_system: varchar(100), null
+    table_language: language
+    min_players: int
+    max_players: int
+    min_character_level: int
+    max_character_level: int
+    audience: table_audience default REGULAR
+}
 
-Some topics within systems often concern multiple building blocks,
-hardware elements or development processes. It might be easier to
-communicate or document such _cross-cutting_ topics at a central
-location, instead of repeating them in the description of the concerned
-building blocks, hardware elements or development processes.
+entity event_registration {
+    registration_id: UUID 🗝️
+    --
+    event_id: UUID 🔗
+    player_id UUID, null 🔗
+    table_id: UUID, null 🔗
+    registration_time: timestampz
+    is_game_master_for_table: bool
+    is_guest: bool
+    guest_name: varchar(100)
+    unique constraint on (event_id, player_id)
+}
 
-Certain concepts might concern *all* elements of a system, others
-might only be relevant for a few. In the diagram above, logging concerns
-all three components, whereas security is relevant only for two
-components.
+entity game_system {
+    id: UUID 🗝️
+    name: varchar(100)
+    description: varchar(2000)
+}
 
-See https://docs.arc42.org/section-8/[Concepts] in the arc42
-documentation.
-****
+----
+
+=== Logging
+
+__how to and logging markers__
+
+=== Open API Doc
+
+__usage of the open api tools_
+
+=== Error Handling
+
+__section needed? describe how errorhandling of events work__
+
+=== Localization and templates
+
+__general handling__
