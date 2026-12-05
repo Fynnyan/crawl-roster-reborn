@@ -32,3 +32,15 @@ Reduce the system complexity - we deploy a single web server that serves the web
 
 Less individual components to deploy - less components to maintain.
 |===
+
+=== Technical Decisions
+
+[cols="1,2",options="header"]
+|===
+|Technology |Reason
+|Ktor Framework |Used in the old plattform, known to the maintainers. Lightweight framework that provides all needed features.
+|H2 Database | Use H2 as database for simplicity and reduced cost / resources usage, see: <<adr_1,ADR-1>>
+|Flyway for DB schema versioning | Using flyway to manage and version the DB schema prevents schema drift and portability for tests and the deployment. The app can verify that the actual db schema matches the expected schema
+|JOOQ | Data access layer for the database. Generate code based on the DB schema. Minimal abstraction, writing type-safe SQL statements in code.
+|Open API Doc | Describing all REST APIs of the backend with Open API so that the spec can be used to generate code for the backend and the frontend.
+|===
