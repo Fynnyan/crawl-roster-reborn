@@ -29,83 +29,55 @@ be --> db
 dc -[hidden]- gateway_api
 ----
 
-[width="100%",cols="10%,90%",options="header"]
+[width="100%",cols="1,2,2,2",options="header"]
 |===
-|Component |Description
-|Backend |Core of the application providing a REST API and integrating and manages the discord bot
-|Web frontend |WEB GUI allowing to manage the personal profile and organizing the events without using the bot
-|App DB |Application database
-|Discord Gateway API |Custom Discord Bot that uses the Gateway API.
+|Component |Description |Responsibility |Interface(s)
+|Backend
+|Core of the application. JVM/Kotlin server based on Ktor
+|Implement business logic for guilds, player profiles, events and tables and integrates with Discord.
+a|* REST API used by the web frontend
+* Uses Discord for authentication and authorization.
+* Async communication with Discord through the Gateway API.
 
-Has dedicated commands and integrations to schedule, manage and setup events. The bot allows users to interact with the application within the Discord client
-|Discord IDP |Discord as IDP for the application
-|Discord Client |Web / Native client that users use to interface with the organization and the bot.
-|===
+|Web frontend
+|Web GUI for the app. SPA based on TypeScript/React. Served by the backend server.
+|Provide a web interface for managing profiles, guilds, events and tables.
+a|* Used by users in a web browser
+* Calls the backend REST API
+* Integrate the Discord login via the authorization-code flow.
 
-Here you describe the decomposition of the overall system using the
-following white box template. It contains
+|App DB
+|Application database.
 
-* an overview diagram
-* a motivation for the decomposition
-* black box descriptions of the contained building blocks. For these we
-offer you alternatives:
-** use _one_ table for a short and pragmatic overview of all contained
-building blocks and their interfaces
-** use a list of black box descriptions of the building blocks
-according to the black box template (see below). Depending on your
-choice of tool this list could be sub-chapters (in text files),
-sub-pages (in a Wiki) or nested elements (in a modeling tool).
+A simple H2 database file that is versioned and mounted into the backens server
 
-==== Backend
+See ADR-1
+|Persist application data.
+a|* Used by the backend.
 
-[width="100%",cols="15%,85%",]
-|===
-|Purpose/Responsibility |
-|Interface(s) |_Interface(s), when they are not extracted as separate paragraphs. This interfaces may include qualities and performance characteristics._
-|Quality-/Performance |_Quality-/Performance characteristics of the black box, e.g.availability, run time behavior, …_
-|===
+|Discord Gateway API
+|Discord's Gateway socket API for bots.
 
-==== Web frontend
+Integrated via a custom bot for the app.
 
-[width="100%",cols="15%,85%",]
-|===
-|Purpose/Responsibility |
-|Interface(s) |_Interface(s), when they are not extracted as separate paragraphs. This interfaces may include qualities and performance characteristics._
-|Quality-/Performance |_Quality-/Performance characteristics of the black box, e.g.availability, run time behavior, …_
-|===
+|Provide Discord events to the bot integration for interaction and data synchronization.
 
-==== App DB
+Enable users to interact with events and tables in Discord and synchronize guild, event, table and player data with the app.
 
-[width="100%",cols="15%,85%",]
-|===
-|Purpose/Responsibility |
-|Interface(s) |_Interface(s), when they are not extracted as separate paragraphs. This interfaces may include qualities and performance characteristics._
-|Quality-/Performance |_Quality-/Performance characteristics of the black box, e.g.availability, run time behavior, …_
-|===
+a|* Used by the backend's bot integration to sync data.
+* Implicit with the Discord client / ecosystem.
 
-==== Discord Bot
+|Discord IDP
+|Discord identity provider for the application.
+|Provide Discord-based identity and login so users do not need a separate application account.
+a|* Used by the web frontend.
+* Used by the backend.
 
-[width="100%",cols="15%,85%",]
-|===
-|Purpose/Responsibility |
-|Interface(s) |_Interface(s), when they are not extracted as separate paragraphs. This interfaces may include qualities and performance characteristics._
-|Quality-/Performance |_Quality-/Performance characteristics of the black box, e.g.availability, run time behavior, …_
-|===
+|Discord Client
+|Discord's web or native client.
+|Allow users to interact with their guilds and the bot.
 
-==== Discord IDP
+See the event lineup, the tables within an event. Coordinate themselves for the events/tables.
 
-[width="100%",cols="15%,85%",]
-|===
-|Purpose/Responsibility |
-|Interface(s) |_Interface(s), when they are not extracted as separate paragraphs. This interfaces may include qualities and performance characteristics._
-|Quality-/Performance |_Quality-/Performance characteristics of the black box, e.g.availability, run time behavior, …_
-|===
-
-==== Discord Client
-
-[width="100%",cols="15%,85%",]
-|===
-|Purpose/Responsibility |
-|Interface(s) |_Interface(s), when they are not extracted as separate paragraphs. This interfaces may include qualities and performance characteristics._
-|Quality-/Performance |_Quality-/Performance characteristics of the black box, e.g.availability, run time behavior, …_
+a|* Used by users to interact with the Guild in Discord.
 |===
