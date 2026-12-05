@@ -202,8 +202,8 @@ Guild "1" -d- "1..n"  "Guild Membership" : has multiple members
 "Guild Membership" "1..n" -- "1" Player : player has one or more memberships
 Guild "1" -- "0..n" Event : organizes
 Event "1" -- "0..n" Table : has
-Player ---- "0..n" Table : Joined as Player
-Player ----- "0..1" Table : Hosting as GM
+Player "1..n" ---- "0..1" Table : Joined as Player
+Player "1..n" ----- "0..1" Table : Hosting as GM
 
 ----
 
