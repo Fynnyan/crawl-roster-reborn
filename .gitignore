@@ -1,17 +1,21 @@
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
 ### IntelliJ IDEA ###
 .idea/
 *.iws
 *.iml
 *.ipr
 
+### gradle ###
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### project ###
+generated
+
 ### Kotlin ###
 .kotlin
 
-### node / typescript |
+### node / typescript ###
 node_modules

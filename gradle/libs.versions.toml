@@ -1,21 +1,33 @@
 [versions]
 asciidoctorPlugin = "5.2.0"
 node = "26.14.0"
-# bakcend
+# backend
+## plugins
+flywayPluign = "13.13.0"
+
+## lib
 cohort = "2.9.11"
 flaxoos = "2.3.0"
 kotlin = "2.4.20"
 logback = "1.6.6"
 prometheus = "1.17.1"
 kotest = "6.2.7"
+h2db = "2.5.250"
+flyway = "13.13.0"
+jooq = "3.21.10"
 
 [plugins]
-asciidoctor = { id ="org.asciidoctor.jvm", version.ref = "asciidoctorPlugin" }
+asciidoctor = { id = "org.asciidoctor.jvm", version.ref = "asciidoctorPlugin" }
 asciidoctorDiagram = { id = "org.asciidoctor.jvm.diagram", version.ref = "asciidoctorPlugin" }
+
 nodeGradle = { id = "com.github.node-gradle.node", version.require = "7.1.0" }
+
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+
+flywayPlugin = { id = "org.flywaydb.flyway", version.ref = "flywayPluign" }
+jooqPlugin = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooq" }
 
 [libraries]
 cohort = { module = "com.sksamuel.cohort:cohort-ktor", version.ref = "cohort" }
@@ -24,3 +36,7 @@ flaxoos-ktor-server-taskSchedulingJdbc = { module = "io.github.flaxoos:ktor-serv
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 micrometer-registryPrometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "prometheus" }
 kotest = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
+h2db = { module = "com.h2database:h2", version.ref = "h2db" }
+flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+jooq = { module = "org.jooq:jooq", version.ref = "jooq" }
+
