@@ -6,3 +6,4 @@ rootProject.name = "crawl-roster-reborn"
 
 include("docs")
 include("cr-api")
+include("cr-web")

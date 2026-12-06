@@ -5,19 +5,6 @@ plugins {
     alias(libs.plugins.nodeGradle)
 }
 
-node {
-    download = false
-    version = libs.versions.node
-
-    // Specifies whether it is acceptable to communicate with the Node.js repository over an insecure HTTP connection.
-    allowInsecureProtocol = false
-
-    // using nvm on win leads to an issue as the default pnpm/npm.cmd file is not present in the linked dir
-    // they have and exe that handle the invocations.
-    npmCommand = if(isWinOS()) "npm.exe" else "npm"
-    pnpmCommand = if(isWinOS()) "pnpm.exe" else "pnpm"
-}
-
 tasks.register<PnpmTask>("bundle-api") {
     description = "Bundle the api into one file"
     group = "scripts"
@@ -37,9 +24,3 @@ tasks.register<PnpmTask>("generate-client") {
     dependsOn("lint-api")
     args.set(listOf("run", "generate-client"))
 }
-
-tasks.register<Delete>("clean") {
-    delete = setOf(layout.buildDirectory)
-}
-
-fun isWinOS() = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
