@@ -1,0 +1,21 @@
+get:
+  summary: List guilds
+  description: list the available guilds
+  operationId: listGuilds
+  tags:
+    - Guilds
+  responses:
+    '200':
+      description: Menu item created successfully.
+      content:
+        application/json:
+          schema:
+            $ref: "./Guilds.yaml"
+    '400':
+      $ref: "../error/ErrorResponse.yaml"
+    '401':
+      $ref: "../error/ErrorResponse.yaml"
+    '403':
+      $ref: "../error/ErrorResponse.yaml"
+    '500':
+      $ref: "../error/ErrorResponse.yaml"

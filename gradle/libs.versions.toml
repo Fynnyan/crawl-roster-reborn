@@ -1,8 +1,10 @@
 [versions]
 asciidoctorPlugin = "5.2.0"
+node = "26.14.0"
 
 [plugins]
 asciidoctor = { id ="org.asciidoctor.jvm", version.ref = "asciidoctorPlugin" }
 asciidoctorDiagram = { id = "org.asciidoctor.jvm.diagram", version.ref = "asciidoctorPlugin" }
+nodeGradle = { id = "com.github.node-gradle.node", version.require = "7.1.0" }
 
 [libraries]

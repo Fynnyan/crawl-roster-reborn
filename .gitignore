@@ -13,3 +13,5 @@ build/
 ### Kotlin ###
 .kotlin
 
+### node / typescript |
+node_modules

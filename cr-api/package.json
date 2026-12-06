@@ -1,0 +1,11 @@
+{
+  "name": "crawl-roster-reborn",
+  "dependencies": {
+    "@redocly/cli": "2.87.0"
+  },
+  "scripts": {
+    "bundle-api": "redocly bundle",
+    "lint-api": "redocly lint",
+    "generate-client": "redocly generate-client"
+  }
+}

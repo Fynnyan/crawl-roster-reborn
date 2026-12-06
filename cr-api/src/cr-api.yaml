@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: Crawl Roster API
+  description: |
+    Crawl Roster
+  version: 1.0.0
+  license:
+    name: GPL-3.0
+    url: https://opensource.org/licenses/GPL-3.0
+servers:
+  - url: https://localhost:8080/api
+    description: Live server.
+tags:
+  - name: Guild
+    description: Guild.yaml specific operations.
+paths:
+  "/guilds/v1/guilds":
+    $ref: "./guilds/_list_guilds.yaml"
+
+components:
+  schemas:
+    Guilds:
+      $ref: "./guilds/Guilds.yaml"
+    Guild:
+      $ref: "./guilds/Guild.yaml"
+
+security: []

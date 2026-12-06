@@ -1,0 +1,6 @@
+type: object
+properties:
+  guilds:
+    $ref: "./Guilds.yaml"
+required:
+  - guilds
