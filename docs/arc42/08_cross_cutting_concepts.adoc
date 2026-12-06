@@ -10,6 +10,9 @@ note {
     BackGroundColor none
     LineColor  none
 }
+rectangle {
+    LineStyle 4
+}
 </style>
 
 rectangle Legend  {
@@ -17,31 +20,36 @@ rectangle Legend  {
     note "By default all columns are not null,\n nullable columns are marked with 'null'" as l_null
 }
 
-enum app_roles <<enum>> {
-    PLAYER
-    GUILD_ADMIN
-    GAME_MASTER
-}
+rectangle Types {
+    enum app_role <<enum>> {
+        PLAYER
+        GUILD_ADMIN
+        GAME_MASTER
+    }
 
-enum table_audience <<enum>> {
-    BEGINNER
-    REGULAR
-}
+    enum table_audience <<enum>> {
+        BEGINNER
+        REGULAR
+    }
 
-entity discord_snowflake <<domain type>> {
-    varchar(100)
-    --
-    comment "a snowflake id\nused by discord for their entities."
-}
+    entity discord_snowflake <<domain type>> {
+        varchar(100)
+        --
+        comment "a snowflake id\nused by discord for their entities."
+    }
 
-enum language <<enum>> {
-    GSW - swiss german
-    DEU
-    ENG
-    FRA
-    ITA
-    comment: "iso 639-3 language codes"
+    enum language <<enum>> {
+        GSW - swiss german
+        DEU
+        ENG
+        FRA
+        ITA
+        comment: "iso 639-3 language codes"
+    }
 }
+Legend -[hidden]- Types
+language -[hidden]- table_audience
+language -[hidden]- app_role
 
 entity guild {
     guild_id: UUID 🗝️
@@ -131,6 +139,17 @@ entity game_system {
     name: varchar(100)
     description: varchar(2000)
 }
+
+guild ||--o{ guild_membership
+guild_membership }o--|| player
+guild ||--o{ event
+guild ||--|{ guild_role_mapping
+guild ||--|{ guild_event_category
+event }|--|| guild_event_category
+event ||--o{ event_table
+event ||--o{ event_registration
+event_registration ||--|{ event_table
+
 
 ----
 
