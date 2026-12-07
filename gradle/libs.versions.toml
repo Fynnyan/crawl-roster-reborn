@@ -1,42 +1,34 @@
 [versions]
+# docs
 asciidoctorPlugin = "5.2.0"
+
+# frontend
 node = "26.14.0"
+
 # backend
 ## plugins
 flywayPluign = "13.13.0"
+jooqPlugin = "3.21.10"
 
 ## lib
-cohort = "2.9.11"
-flaxoos = "2.3.0"
+springBoot = "4.2.0"
 kotlin = "2.4.20"
-logback = "1.6.6"
-prometheus = "1.17.1"
-kotest = "6.2.7"
 h2db = "2.5.250"
-flyway = "13.13.0"
-jooq = "3.21.10"
 
 [plugins]
+# docs
 asciidoctor = { id = "org.asciidoctor.jvm", version.ref = "asciidoctorPlugin" }
 asciidoctorDiagram = { id = "org.asciidoctor.jvm.diagram", version.ref = "asciidoctorPlugin" }
 
+# frontend
 nodeGradle = { id = "com.github.node-gradle.node", version.require = "7.1.0" }
 
+# backend
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-
+springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
+springDependencyManagement = { id = "io.spring.dependency-management", version.require = "1.1.7" }
 flywayPlugin = { id = "org.flywaydb.flyway", version.ref = "flywayPluign" }
-jooqPlugin = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooq" }
+jooqPlugin = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooqPlugin" }
 
 [libraries]
-cohort = { module = "com.sksamuel.cohort:cohort-ktor", version.ref = "cohort" }
-flaxoos-ktor-server-taskSchedulingCore = { module = "io.github.flaxoos:ktor-server-task-scheduling-core", version.ref = "flaxoos" }
-flaxoos-ktor-server-taskSchedulingJdbc = { module = "io.github.flaxoos:ktor-server-task-scheduling-jdbc", version.ref = "flaxoos" }
-logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
-micrometer-registryPrometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "prometheus" }
-kotest = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 h2db = { module = "com.h2database:h2", version.ref = "h2db" }
-flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
-jooq = { module = "org.jooq:jooq", version.ref = "jooq" }
-

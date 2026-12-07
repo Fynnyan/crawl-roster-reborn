@@ -7,17 +7,32 @@ buildscript {
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    alias(ktorLibs.plugins.ktor)
-    alias(libs.plugins.kotlin.serialization)
+    kotlin("plugin.spring") version libs.versions.kotlin
+    kotlin("kapt") version libs.versions.kotlin
+    alias(libs.plugins.springBoot)
+    alias(libs.plugins.springDependencyManagement)
     alias(libs.plugins.flywayPlugin)
     alias(libs.plugins.jooqPlugin)
+
 }
 
-group = "org.codecranachan.roster"
-version = "1.0.0-SNAPSHOT"
+repositories {
+    mavenCentral()
+}
+
+group = "org.codecranachan"
+version = "0.1"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
 
 kotlin {
-    jvmToolchain(25)
+    compilerOptions {
+        freeCompilerArgs.addAll("-Xjsr305=strict")
+    }
 }
 
 val dbGeneratedDir = "${project.layout.projectDirectory}/generated/db"
@@ -45,20 +60,23 @@ jooq {
         generator {
             name = "org.jooq.codegen.KotlinGenerator"
             target {
-                packageName = "${project.group}.jooq"
+                packageName = "${project.group}.roster.jooq"
             }
             database {
                 name = "org.jooq.meta.h2.H2Database"
                 inputSchema = schema
                 excludes = "flyway_schema_history"
                 forcedTypes {
+                    // enum converter for the player.spoken_languages column that uses varchar instead of enum
+                    // as h2 doesn't support the enum array type.
                     forcedType {
-                        userType = "org.codecranachan.roster.jooq.enums.Language"
+                        userType = "org.codecranachan.roster.jooq.enums.Language[]"
                         converter =
                             """
                             |org.jooq.Converter.ofNullable(
-                            |String::class.java, Language::class.java,
-                            |Language::valueOf, Language::getLiteral
+                            |Array<String>::class.java, Array<org.codecranachan.roster.jooq.enums.Language?>::class.java,
+                            |{ stringArr -> stringArr.map(org.codecranachan.roster.jooq.enums.Language::valueOf).toTypedArray()},
+                            |{ enumArr -> enumArr.mapNotNull { it?.getLiteral() }.toTypedArray() }
                             |)
                             """.trimMargin()
                         includeExpression = """.*\.player\.spoken_languages"""
@@ -75,41 +93,31 @@ tasks.register<Delete>("clean-db") {
     delete(dbGeneratedDir)
 }
 
-application {
-    mainClass = "org.codecranachan.roster.ServerKt"
+tasks.withType<Test> {
+    useJUnitPlatform()
 }
 
 dependencies {
-    implementation(ktorLibs.client.apache5)
-    implementation(ktorLibs.client.core)
-    implementation(ktorLibs.serialization.kotlinx.json)
-    implementation(ktorLibs.server.auth)
-    implementation(ktorLibs.server.cachingHeaders)
-    implementation(ktorLibs.server.callId)
-    implementation(ktorLibs.server.callLogging)
-    implementation(ktorLibs.server.compression)
-    implementation(ktorLibs.server.config.yaml)
-    implementation(ktorLibs.server.contentNegotiation)
-    implementation(ktorLibs.server.core)
-    implementation(ktorLibs.server.cors)
-    implementation(ktorLibs.server.csrf)
-    implementation(ktorLibs.server.defaultHeaders)
-    implementation(ktorLibs.server.di)
-    implementation(ktorLibs.server.metrics.micrometer)
-    implementation(ktorLibs.server.netty)
-    implementation(ktorLibs.server.requestValidation)
-    implementation(ktorLibs.server.sessions)
-    implementation(ktorLibs.server.statusPages)
-
-    implementation(libs.cohort)
-    implementation(libs.flaxoos.ktor.server.taskSchedulingJdbc)
-    implementation(libs.logback.classic)
-    implementation(libs.micrometer.registryPrometheus)
-
-    implementation(libs.h2db)
-    implementation(libs.jooq)
-
+    implementation("org.springframework.boot:spring-boot-h2console")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.springframework.boot:spring-boot-starter-jooq")
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("tools.jackson.module:jackson-module-kotlin")
+    developmentOnly("org.springframework.boot:spring-boot-devtools")
+    runtimeOnly("com.h2database:h2")
+    kapt("org.springframework.boot:spring-boot-configuration-processor")
+    testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-jooq-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-restclient-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(kotlin("test"))
-    testImplementation(ktorLibs.server.testHost)
-    testImplementation(libs.kotest)
 }
+
