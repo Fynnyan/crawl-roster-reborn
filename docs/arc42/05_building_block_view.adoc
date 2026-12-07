@@ -33,7 +33,7 @@ dc -[hidden]- gateway_api
 |===
 |Component |Description |Responsibility |Interface(s)
 |Backend
-|Core of the application. JVM/Kotlin server based on Ktor
+|Core of the application. JVM/Kotlin Spring Boot server.
 |Implement business logic for guilds, player profiles, events and tables and integrates with Discord.
 a|* REST API used by the web frontend
 * Uses Discord for authentication and authorization.

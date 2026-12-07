@@ -17,7 +17,7 @@ Also there are fluid domain values, like a table's `Game System` for which the a
 
 | Maintainability
 |Use well known frameworks and technology.
-Using JVM/Kotlin/Ktor and TypeScript/Vite/React in the project due to familiarity.
+Using JVM/Kotlin/SpringBoot and TypeScript/Vite/React in the project due to familiarity.
 
 Use code generators to reduce the need to write code e.g. using a Open API specfile to describe the REST API and generate backend and frontend code from it.
 |Easing the burden on the maintainers - they are familiar with the used components. Don't reinvent the wheel and increased speed for new features.
@@ -38,9 +38,11 @@ Less individual components to deploy - less components to maintain.
 [cols="1,2",options="header"]
 |===
 |Technology |Reason
-|Ktor Framework |Used in the old plattform, known to the maintainers. Lightweight framework that provides all needed features.
 |H2 Database | Use H2 as database for simplicity and reduced cost / resources usage, see: <<adr_1,ADR-1>>
 |Flyway for DB schema versioning | Using flyway to manage and version the DB schema prevents schema drift and portability for tests and the deployment. The app can verify that the actual db schema matches the expected schema
+|Spring Boot Framework |
+Spring Boot has a rich ecosystem and provides all necessary features and functionality.
+The autoconfiguration reduces the configuration boilerplate that would be needed in for example Ktor. See also <<adr_2,ADR-2>>
 |JOOQ | Data access layer for the database. Generate code based on the DB schema. Minimal abstraction, writing type-safe SQL statements in code.
 |Open API Doc | Describing all REST APIs of the backend with Open API so that the spec can be used to generate code for the backend and the frontend.
 |===

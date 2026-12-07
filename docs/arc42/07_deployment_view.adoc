@@ -5,7 +5,7 @@
 ToDo: diagram
 
 Deployment as a single docker container
-Ktor connects to discord and service the web frontend
+backend connects to discord and service the web frontend
 the H2 DB is mounted into the container as volume.
 
 === CI/CD

@@ -4,6 +4,7 @@
 |===
 |ADR|Title
 |<<adr_1,ADR-1>>|Use H2 as Application Database
+|<<adr_2,ADR-2>>|Use Spring Boot as Backend Framework
 
 |===
 
@@ -74,3 +75,15 @@ If the need arises it will be possible to migrate to another DB as the app doesn
 If the plattform, the usage further grows than the current usage, it could to lead to a problem as the setup with H2 scales badly. This is a lesser concern as there is enough room to grow.
 
 The DB scheme needs to be managed to avoid a drift. This was already planned with the use of Flyway to version the DB schema in the repository.
+
+[#adr_2]
+=== ADR-2 Use Spring Boot as Backend Framework
+
+The old application uses Ktor, a lightweight and flexible framework. Ktor offers plugins for common server functionality, but it requires more explicit configuration and integration choices.
+This results in writing boilerplate configuration code.
+
+==== Decision
+
+Use Spring Boot for the Kotlin backend. Its auto-configuration and integrations reduce configuration boilerplate for features such as the web API and security.
+
+The maintainers are familiar with Spring Boot, which reduces the learning effort and supports maintainability.
