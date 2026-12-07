@@ -37,15 +37,15 @@ kotlin {
 
 val dbGeneratedDir = "${project.layout.projectDirectory}/generated/db"
 val dbJdbc = "jdbc:h2:file:${dbGeneratedDir}/db"
-val schema = "crawl_roster"
-val user = "cr_db_user"
-val pw = ""
+val dbSchema = "crawl_roster"
+val dbUser = "cr_db_user"
+val dbPw = ""
 
 flyway {
     url = dbJdbc
-    user = user
-    password = pw
-    schemas = arrayOf(schema)
+    user = dbUser
+    password = dbPw
+    schemas = arrayOf(dbSchema)
     createSchemas = true
 }
 
@@ -53,8 +53,8 @@ jooq {
     configuration {
         jdbc {
             url = dbJdbc
-            user = user
-            password = pw
+            user = dbUser
+            password = dbPw
             driver = "org.h2.Driver"
         }
         generator {
@@ -64,7 +64,7 @@ jooq {
             }
             database {
                 name = "org.jooq.meta.h2.H2Database"
-                inputSchema = schema
+                inputSchema = dbSchema
                 excludes = "flyway_schema_history"
                 forcedTypes {
                     // enum converter for the player.spoken_languages column that uses varchar instead of enum
