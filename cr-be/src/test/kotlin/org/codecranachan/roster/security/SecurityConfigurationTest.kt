@@ -1,0 +1,32 @@
+package org.codecranachan.roster.security
+
+import org.assertj.core.api.Assertions.assertThat
+import org.codecranachan.roster.CrawlRosterTestSetup
+import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_AUTH_URL
+import org.junit.jupiter.api.Test
+import org.springframework.test.web.servlet.get
+import java.net.URI
+
+class SecurityConfigurationTest : CrawlRosterTestSetup() {
+
+    @Test
+    fun `Discord authorization redirect includes state and the declared scopes`() {
+        val result = mvc
+            .get(DISCORD_AUTH_URL)
+            .andExpect { status { isFound() } }
+            .andReturn()
+
+        val redirect = result.response.getHeader("Location")
+        val redirectUri = URI(redirect!!)
+        assertThat(redirect)
+            .isNotNull()
+            .startsWith("https://discord.com/oauth2/authorize?")
+        assertThat(redirectUri)
+            .hasParameter("client_id", "test-client-id")
+            .hasParameter("response_type", "code")
+            .hasParameter("scope", "identify guilds")
+            .hasParameter("state")
+            .hasParameter("redirect_uri", "http://localhost/login/oauth2/code/discord")
+    }
+
+}

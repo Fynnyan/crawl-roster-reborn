@@ -2,6 +2,7 @@ package org.codecranachan.roster.domain.guild
 
 import org.codecranachan.roster.CrawlRosterTestSetup
 import org.codecranachan.roster.test.andExpectIsOk
+import org.codecranachan.roster.test.andExpectIsUnauthorized
 import org.codecranachan.roster.test.andExpectJson
 import org.junit.jupiter.api.Test
 import org.springframework.security.test.context.support.WithMockUser
@@ -25,6 +26,12 @@ class GuildsApiTest : CrawlRosterTestSetup() {
                   ]
                 }                
                 """.trimIndent())
+    }
 
+    @Test
+    fun `anonymous API requests are unauthorized`() {
+        mvc
+            .get(LIST_GUILDS)
+            .andExpectIsUnauthorized()
     }
 }
