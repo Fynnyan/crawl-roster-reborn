@@ -8,20 +8,26 @@ buildscript {
 plugins {
     alias(libs.plugins.kotlin.jvm)
     kotlin("plugin.spring") version libs.versions.kotlin
-    kotlin("kapt") version libs.versions.kotlin
     alias(libs.plugins.springBoot)
     alias(libs.plugins.springDependencyManagement)
     alias(libs.plugins.flywayPlugin)
     alias(libs.plugins.jooqPlugin)
-
+    alias(libs.plugins.openApiPlugin)
 }
 
 repositories {
     mavenCentral()
 }
 
+val apiProject = project(":cr-api")
+
 group = "org.codecranachan"
 version = "0.1"
+
+val appPackage = "${group}.roster"
+
+val generatedDir = layout.buildDirectory.dir("generated")
+val generatedSourcesDir = layout.buildDirectory.dir("generated-sources")
 
 java {
     toolchain {
@@ -30,13 +36,21 @@ java {
 }
 
 kotlin {
+    sourceSets.named("main") {
+        kotlin.srcDir(generatedSourcesDir.map { it.dir("open-api/kotlin") })
+    }
     compilerOptions {
         freeCompilerArgs.addAll("-Xjsr305=strict")
     }
 }
 
-val dbGeneratedDir = "${project.layout.projectDirectory}/generated/db"
-val dbJdbc = "jdbc:h2:file:${dbGeneratedDir}/db"
+tasks.named("compileKotlin") {
+    dependsOn("jooqCodegen")
+    dependsOn("openApiGenerate")
+}
+
+val dbDir = layout.projectDirectory.dir("generated/db")
+val dbJdbc = "jdbc:h2:file:${dbDir}/db"
 val dbSchema = "crawl_roster"
 val dbUser = "cr_db_user"
 val dbPw = ""
@@ -60,7 +74,7 @@ jooq {
         generator {
             name = "org.jooq.codegen.KotlinGenerator"
             target {
-                packageName = "${project.group}.roster.jooq"
+                packageName = "${appPackage}.jooq"
             }
             database {
                 name = "org.jooq.meta.h2.H2Database"
@@ -70,7 +84,7 @@ jooq {
                     // enum converter for the player.spoken_languages column that uses varchar instead of enum
                     // as h2 doesn't support the enum array type.
                     forcedType {
-                        userType = "org.codecranachan.roster.jooq.enums.Language[]"
+                        userType = "${appPackage}.jooq.enums.Language[]"
                         converter =
                             """
                             |org.jooq.Converter.ofNullable(
@@ -88,9 +102,48 @@ jooq {
 }
 tasks["jooqCodegen"].dependsOn("flywayMigrate")
 
+openApiGenerate {
+    generatorName.set("kotlin-spring")
+    inputSpec.set(generatedDir.map { it.dir("open-api").file("cr-api.yaml") })
+    outputDir.set(generatedSourcesDir.map { it.dir("open-api") })
+    packageName.set("${appPackage}.api")
+
+    // is validated by the redocly linter during the build process
+    validateSpec.set(false)
+
+    // generator specific options
+    // see: https://github.com/OpenAPITools/openapi-generator/blob/master/docs/generators/kotlin-spring.md
+    configOptions.put("sourceFolder", "kotlin")
+    configOptions.put("useJackson3", "true")
+    configOptions.put("useSpringBoot4", "true")
+    configOptions.put("serviceInterface", "true")
+
+    // disable the generation of redundant files and configs
+    ignoreFileOverride.set(layout.projectDirectory.file("src/.open-api/.openapi-generator-ignore"))
+    configOptions.put("annotationLibrary", "none")
+    configOptions.put("documentationProvider", "none")
+    configOptions.put("exceptionHandler", "false")
+    configOptions.put("gradleBuildFile", "false")
+    configOptions.put("useSwaggerUI", "false")
+    generateApiTests.set(false)
+    generateApiDocumentation.set(false)
+    generateModelTests.set(false)
+    generateModelDocumentation.set(false)
+}
+tasks["openApiGenerate"].dependsOn("copy-api-spec")
+//tasks[""].dependsOn("openApiGenerate")
+
+tasks.register<Copy>("copy-api-spec") {
+    group = "openapi tools"
+    dependsOn(apiProject.tasks["build-api"])
+
+    from(apiProject.layout.buildDirectory.file("cr-api.yaml"))
+    into(generatedDir.map { it.dir("open-api") })
+}
 
 tasks.register<Delete>("clean-db") {
-    delete(dbGeneratedDir)
+    description = "Clean DB - delete the H2 db file."
+    delete(dbDir)
 }
 
 tasks.withType<Test> {
@@ -105,11 +158,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("com.h2database:h2")
-    kapt("org.springframework.boot:spring-boot-configuration-processor")
     testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
     testImplementation("org.springframework.boot:spring-boot-starter-jooq-test")
     testImplementation("org.springframework.boot:spring-boot-starter-restclient-test")

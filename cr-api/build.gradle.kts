@@ -24,3 +24,9 @@ tasks.register<PnpmTask>("generate-client") {
     dependsOn("lint-api")
     args.set(listOf("run", "generate-client"))
 }
+
+tasks.register("build-api") {
+    description = "Run all necessary steps to build the api spec"
+    group = "scripts"
+    dependsOn("bundle-api", "lint-api", "generate-client")
+}

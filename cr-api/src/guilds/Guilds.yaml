@@ -1,6 +1,8 @@
 type: object
 properties:
   guilds:
-    $ref: "./Guilds.yaml"
+    type: array
+    items:
+      $ref: "./Guild.yaml"
 required:
   - guilds

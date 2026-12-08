@@ -9,7 +9,8 @@ node = "26.14.0"
 ## plugins
 flywayPluign = "13.13.0"
 jooqPlugin = "3.21.10"
-
+# https://github.com/OpenAPITools/openapi-generator
+openApi = "7.28.0"
 ## lib
 springBoot = "4.2.0"
 kotlin = "2.4.20"
@@ -29,6 +30,7 @@ springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
 springDependencyManagement = { id = "io.spring.dependency-management", version.require = "1.1.7" }
 flywayPlugin = { id = "org.flywaydb.flyway", version.ref = "flywayPluign" }
 jooqPlugin = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooqPlugin" }
+openApiPlugin = { id = "org.openapi.generator", version.ref = "openApi" }
 
 [libraries]
 h2db = { module = "com.h2database:h2", version.ref = "h2db" }

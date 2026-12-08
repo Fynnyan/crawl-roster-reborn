@@ -1,0 +1,8 @@
+# OpenAPI Generator Ignore
+## No config option to disable the genration of these, set here
+**/.openapi-generator-ignore
+**/README.md
+**/pom.xml
+**/ApiUtil.kt
+**/resources/**
+**/openapitools/**
