@@ -13,6 +13,7 @@ plugins {
     alias(libs.plugins.flywayPlugin)
     alias(libs.plugins.jooqPlugin)
     alias(libs.plugins.openApiPlugin)
+    alias(libs.plugins.kover)
 }
 
 repositories {
