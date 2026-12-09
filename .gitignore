@@ -19,3 +19,4 @@ generated
 
 ### node / typescript ###
 node_modules
+.react-router/
