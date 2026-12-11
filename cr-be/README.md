@@ -12,6 +12,13 @@ The following environment variables must be set to start the backend:
 - `DISCORD_CLIENT_SECRET`
 - `DISCORD_CLIENT_REDIRECT_URI` - format `{base-url}/login/oauth2/code/discord`
 
+For local dev create the `generated/secrets/secrets.properties` file with: 
+```
+spring.security.oauth2.client.registration.discord.client-id=
+spring.security.oauth2.client.registration.discord.client-secret=
+spring.security.oauth2.client.registration.discord.redirect-uri=http://localhost:8080/login/oauth2/code/discord
+```
+
 ### Build and Run
 
 Use `./gradlew build` to build the project.
