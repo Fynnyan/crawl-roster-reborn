@@ -56,6 +56,8 @@ entity guild {
     __
     name: varchar(100)
     discord_id: discord_snowflake, unique, null
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity guild_role_mapping {
@@ -64,6 +66,8 @@ entity guild_role_mapping {
     --
     external_role_name: varchar(100),\ncomment "100 char discord limit"
     external_role_id: discord_snowflake
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity guild_event_category {
@@ -73,6 +77,8 @@ entity guild_event_category {
     event_category: varchar(50)
     external_channel_name: varchar(100),\ncomment "100 char discord limit"
     external_channel_id: discord_snowflake, unique
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity player {
@@ -80,9 +86,11 @@ entity player {
     --
     player_name: varchar(100)
     discord_id: discord_snowflake, unique, null
-    discord_handle: varchar(100), null
+    discord_username: varchar(100), null
     discord_avatar: varchar(255), null
     spoken_languages: language[], default empty
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity guild_membership {
@@ -91,6 +99,8 @@ entity guild_membership {
     --
     is_admin: bool
     is_game_master: bool
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity event {
@@ -104,6 +114,8 @@ entity event {
     event_start: timestampz ℹ️
     event_end: timestampz ℹ️
     event_closed: bool default false
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity event_table {
@@ -119,6 +131,8 @@ entity event_table {
     min_character_level: int
     max_character_level: int
     audience: table_audience default REGULAR
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity event_registration {
@@ -127,17 +141,20 @@ entity event_registration {
     event_id: UUID 🔗
     player_id UUID, null 🔗
     table_id: UUID, null 🔗
-    registration_time: timestampz
     is_game_master_for_table: bool
     is_guest: bool
     guest_name: varchar(100)
     unique constraint on (event_id, player_id)
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 entity game_system {
     id: UUID 🗝️
     name: varchar(100)
     description: varchar(2000)
+    created_at: timestampz
+    updated_at: timestampz
 }
 
 guild ||--o{ guild_membership

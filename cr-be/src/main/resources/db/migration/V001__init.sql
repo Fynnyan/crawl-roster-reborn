@@ -6,34 +6,42 @@ CREATE DOMAIN IF NOT EXISTS discord_snowflake AS VARCHAR(100);
 CREATE TABLE IF NOT EXISTS guild
 (
     guild_id   UUID PRIMARY KEY,
-    name       VARCHAR(100) NOT NULL,
-    discord_id discord_snowflake UNIQUE
+    name       VARCHAR(100)             NOT NULL,
+    discord_id discord_snowflake UNIQUE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS player
 (
-    player_id        UUID PRIMARY KEY,
-    player_name      VARCHAR(100)   NOT NULL,
-    discord_id       discord_snowflake UNIQUE,
-    discord_handle   VARCHAR(100),
-    discord_avatar_id   VARCHAR(255),
+    player_id         UUID PRIMARY KEY,
+    player_name       VARCHAR(100)             NOT NULL,
+    discord_id        discord_snowflake UNIQUE,
+    discord_username  VARCHAR(100),
+    discord_avatar_id VARCHAR(255),
     -- h2 at the moment doesn't support enum arrays. fallback on char.
-    spoken_languages char(3) ARRAY NOT NULL
+    spoken_languages  char(3) ARRAY            NOT NULL,
+    created_at        TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at        TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS game_system
 (
     id          UUID PRIMARY KEY,
-    name        VARCHAR(100)  NOT NULL,
-    description VARCHAR(2000) NOT NULL
+    name        VARCHAR(100)             NOT NULL,
+    description VARCHAR(2000)            NOT NULL,
+    created_at  TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at  TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS guild_role_mapping
 (
-    guild_id           UUID              NOT NULL,
-    app_role           app_role          NOT NULL,
-    external_role_name VARCHAR(100)      NOT NULL,
-    external_role_id   discord_snowflake NOT NULL,
+    guild_id           UUID                     NOT NULL,
+    app_role           app_role                 NOT NULL,
+    external_role_name VARCHAR(100)             NOT NULL,
+    external_role_id   discord_snowflake        NOT NULL,
+    created_at         TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at         TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (guild_id, app_role),
     FOREIGN KEY (guild_id) REFERENCES guild (guild_id)
 );
@@ -41,19 +49,23 @@ CREATE TABLE IF NOT EXISTS guild_role_mapping
 CREATE TABLE IF NOT EXISTS guild_event_category
 (
     category_id           UUID PRIMARY KEY,
-    guild_id              UUID              NOT NULL,
-    event_category        VARCHAR(50)       NOT NULL,
-    external_channel_name VARCHAR(100)      NOT NULL,
-    external_channel_id   discord_snowflake NOT NULL UNIQUE,
+    guild_id              UUID                     NOT NULL,
+    event_category        VARCHAR(50)              NOT NULL,
+    external_channel_name VARCHAR(100)             NOT NULL,
+    external_channel_id   discord_snowflake        NOT NULL UNIQUE,
+    created_at            TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at            TIMESTAMP WITH TIME ZONE NOT NULL,
     FOREIGN KEY (guild_id) REFERENCES guild (guild_id)
 );
 
 CREATE TABLE IF NOT EXISTS guild_membership
 (
-    player_id      UUID    NOT NULL,
-    guild_id       UUID    NOT NULL,
-    is_admin       BOOLEAN NOT NULL,
-    is_game_master BOOLEAN NOT NULL,
+    player_id      UUID                     NOT NULL,
+    guild_id       UUID                     NOT NULL,
+    is_admin       BOOLEAN                  NOT NULL,
+    is_game_master BOOLEAN                  NOT NULL,
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at     TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (player_id, guild_id),
     FOREIGN KEY (player_id) REFERENCES player (player_id),
     FOREIGN KEY (guild_id) REFERENCES guild (guild_id)
@@ -70,6 +82,8 @@ CREATE TABLE IF NOT EXISTS event
     event_start       TIMESTAMP WITH TIME ZONE NOT NULL,
     event_end         TIMESTAMP WITH TIME ZONE NOT NULL,
     event_closed      BOOLEAN                  NOT NULL DEFAULT FALSE,
+    created_at        TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at        TIMESTAMP WITH TIME ZONE NOT NULL,
     FOREIGN KEY (guild_id) REFERENCES guild (guild_id),
     FOREIGN KEY (event_category_id) REFERENCES guild_event_category (category_id)
 );
@@ -80,16 +94,18 @@ CREATE INDEX IF NOT EXISTS idx_event_event_end ON event (event_end);
 CREATE TABLE IF NOT EXISTS event_table
 (
     table_id            UUID PRIMARY KEY,
-    event_id            UUID           NOT NULL,
-    table_name          VARCHAR(100)   NOT NULL,
-    table_description   VARCHAR(2000)  NOT NULL,
+    event_id            UUID                     NOT NULL,
+    table_name          VARCHAR(100)             NOT NULL,
+    table_description   VARCHAR(2000)            NOT NULL,
     game_system         VARCHAR(100),
-    table_language      language       NOT NULL,
-    min_players         INTEGER        NOT NULL,
-    max_players         INTEGER        NOT NULL,
-    min_character_level INTEGER        NOT NULL,
-    max_character_level INTEGER        NOT NULL,
-    audience            table_audience NOT NULL DEFAULT 'REGULAR',
+    table_language      language                 NOT NULL,
+    min_players         INTEGER                  NOT NULL,
+    max_players         INTEGER                  NOT NULL,
+    min_character_level INTEGER                  NOT NULL,
+    max_character_level INTEGER                  NOT NULL,
+    audience            table_audience           NOT NULL DEFAULT 'REGULAR',
+    created_at          TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at          TIMESTAMP WITH TIME ZONE NOT NULL,
     FOREIGN KEY (event_id) REFERENCES event (event_id)
 );
 
@@ -99,10 +115,11 @@ CREATE TABLE IF NOT EXISTS event_registration
     event_id                 UUID                     NOT NULL,
     player_id                UUID,
     table_id                 UUID,
-    registration_time        TIMESTAMP WITH TIME ZONE NOT NULL,
     is_game_master_for_table BOOLEAN                  NOT NULL,
     is_guest                 BOOLEAN                  NOT NULL,
     guest_name               VARCHAR(100)             NOT NULL,
+    created_at               TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at               TIMESTAMP WITH TIME ZONE NOT NULL,
     UNIQUE (event_id, player_id),
     FOREIGN KEY (event_id) REFERENCES event (event_id),
     FOREIGN KEY (player_id) REFERENCES player (player_id),
