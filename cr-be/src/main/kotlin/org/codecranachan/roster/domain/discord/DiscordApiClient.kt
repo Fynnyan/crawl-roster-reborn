@@ -1,6 +1,5 @@
 package org.codecranachan.roster.domain.discord
 
-import discord4j.discordjson.json.UserGuildData
 import discord4j.rest.route.Routes
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_PROVIDER_ID
 import org.springframework.http.HttpHeaders
@@ -10,8 +9,6 @@ import org.springframework.security.oauth2.client.web.client.OAuth2ClientHttpReq
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
-import kotlin.jvm.optionals.getOrElse
-import kotlin.jvm.optionals.getOrNull
 
 
 @Component
@@ -32,6 +29,7 @@ class DiscordApiClient(
 
     /**
      * Get the guilds the current user is a member of.
+     *
      * [API Doc](https://docs.discord.com/developers/resources/user#get-current-user-guilds)
      */
     fun getCurrentUserGuilds(): List<UsersDiscordGuild> {
@@ -39,21 +37,26 @@ class DiscordApiClient(
             .get()
             .uri(Routes.CURRENT_USER_GUILDS_GET.uriTemplate)
             .retrieve()
-            .body<List<UserGuildData>>()
+            .body<List<UsersDiscordGuild>>()
             ?: emptyList()
 
-        return result.map { it.asDiscordGuild() }
+        return result
     }
 
-    fun UserGuildData.asDiscordGuild(): UsersDiscordGuild {
-        return UsersDiscordGuild(
-            id = Snowflake(id().asString()),
-            name = name(),
-            owner = owner().toOptional().getOrElse { false },
-            permissions = permissions().toOptional().getOrNull(),
-            roles = emptyList()
-        )
-    }
+    /**
+     * Get the current user's roles in the given guild.
+     *
+     * [API Doc](https://docs.discord.com/developers/resources/user#get-current-user-guild-member)
+     */
+    fun getCurrentUserGuildRoles(guildId: Snowflake): UsersDiscordGuildMembership {
+        val result = client
+            .get()
+            .uri(Routes.CURRENT_USER_GUILD_MEMBER_GET.uriTemplate, guildId.id)
+            .retrieve()
+            .body<UsersDiscordGuildMembership>()
+            ?: UsersDiscordGuildMembership(emptyList())
 
+        return result
+    }
 }
 

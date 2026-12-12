@@ -8,7 +8,9 @@ import java.util.*
 
 data class PlayerModel(
     val record: PlayerRecord
-)
+) {
+    val playerId = record.playerId!!
+}
 
 @JvmInline
 value class PlayerId(override val id: UUID) : Id {

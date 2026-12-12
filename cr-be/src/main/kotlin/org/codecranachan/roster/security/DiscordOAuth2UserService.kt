@@ -2,7 +2,10 @@ package org.codecranachan.roster.security
 
 import org.codecranachan.roster.domain.discord.asSnowflake
 import org.codecranachan.roster.domain.player.DiscordUser
-import org.codecranachan.roster.domain.player.PlayerService
+import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_AVATAR_ATTRIBUTE
+import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_GLOBAL_NAME_ATTRIBUTE
+import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_ID_ATTRIBUTE
+import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_USERNAME_ATTRIBUTE
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException
@@ -11,7 +14,6 @@ import org.springframework.security.oauth2.core.user.OAuth2User
 
 class DiscordOAuth2UserService(
     private val delegate: OAuth2UserService<OAuth2UserRequest, OAuth2User>,
-    private val playerService: PlayerService,
 ) : OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
     override fun loadUser(userRequest: OAuth2UserRequest): OAuth2User {
@@ -27,24 +29,14 @@ class DiscordOAuth2UserService(
             ?: throw OAuth2AuthenticationException(
                 OAuth2Error("invalid_user_info", "Discord username not set", null),
             )
-        val globalName = oAuth2User.getAttribute<String>(DISCORD_GLOBAL_NAME_ATTRIBUTE)
-        val player = DiscordUser(
-            discordId = discordId.asSnowflake(),
-            discordUsername = username,
-            discordHandle = globalName,
-            discordAvatarId = oAuth2User.getAttribute(DISCORD_AVATAR_ATTRIBUTE)
+
+        return DiscordOAuth2User(
+            DiscordUser(
+                discordId = discordId.asSnowflake(),
+                discordUsername = username,
+                discordHandle =  oAuth2User.getAttribute(DISCORD_GLOBAL_NAME_ATTRIBUTE),
+                discordAvatarId = oAuth2User.getAttribute(DISCORD_AVATAR_ATTRIBUTE)
+            )
         )
-
-        playerService.syncPlayerData(player)
-
-        return oAuth2User
     }
-
-    companion object {
-        const val DISCORD_ID_ATTRIBUTE = "id"
-        const val DISCORD_GLOBAL_NAME_ATTRIBUTE = "global_name"
-        const val DISCORD_AVATAR_ATTRIBUTE = "avatar"
-        const val DISCORD_USERNAME_ATTRIBUTE = "username"
-    }
-
 }

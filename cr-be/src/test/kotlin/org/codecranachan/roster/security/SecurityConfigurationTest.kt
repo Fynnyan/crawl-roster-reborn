@@ -25,7 +25,7 @@ class SecurityConfigurationTest : CrawlRosterTestSetup() {
         assertThat(redirectUri)
             .hasParameter("client_id", "test-client-id")
             .hasParameter("response_type", "code")
-            .hasParameter("scope", "identify guilds")
+            .hasParameter("scope", "identify guilds guilds.members.read")
             .hasParameter("state")
             .hasParameter("redirect_uri", "http://localhost$DISCORD_CALLBACK_URL")
     }

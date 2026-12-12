@@ -85,7 +85,12 @@ jooq {
                     forcedType {
                         userType = "${appPackage}.domain.player.PlayerId"
                         converter = "${appPackage}.jooq.JooqIdConverter(PlayerId::class)"
-                        includeExpression = """.*\.player\.player_id"""
+                        includeExpression = """.*\.player_id"""
+                    }
+                    forcedType {
+                        userType = "${appPackage}.domain.guild.GuildId"
+                        converter = "${appPackage}.jooq.JooqIdConverter(GuildId::class)"
+                        includeExpression = """.*\.guild_id"""
                     }
                     forcedType {
                         userType = "${appPackage}.domain.discord.Snowflake"

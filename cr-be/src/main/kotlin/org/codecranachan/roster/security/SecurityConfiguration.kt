@@ -8,7 +8,12 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 
@@ -20,6 +25,7 @@ class SecurityConfiguration {
     fun securityFilterChain(
         http: HttpSecurity,
         discordOAuth2UserService: DiscordOAuth2UserService,
+        discordAuthenticationSuccessHandler: DiscordAuthenticationSuccessHandler,
     ): SecurityFilterChain {
         http {
             authorizeHttpRequests {
@@ -32,7 +38,7 @@ class SecurityConfiguration {
                 authorize(anyRequest, authenticated)
             }
             oauth2Login {
-                defaultSuccessUrl("/", true)
+                authenticationSuccessHandler = discordAuthenticationSuccessHandler
                 userInfoEndpoint {
                     userService = discordOAuth2UserService
                 }
@@ -49,13 +55,32 @@ class SecurityConfiguration {
     }
 
     @Bean
-    fun discordOAuth2UserService(playerService: PlayerService): DiscordOAuth2UserService {
-        return DiscordOAuth2UserService(DefaultOAuth2UserService(), playerService)
+    fun discordOAuth2UserService(): DiscordOAuth2UserService {
+        return DiscordOAuth2UserService(DefaultOAuth2UserService())
+    }
+
+    @Bean
+    fun discordAuthenticationSuccessHandler(playerService: PlayerService): DiscordAuthenticationSuccessHandler {
+        return DiscordAuthenticationSuccessHandler(playerService)
+    }
+
+    @Bean
+    fun authorizedClientManager(
+        clientRegistrationRepository: ClientRegistrationRepository,
+        authorizedClientRepository: OAuth2AuthorizedClientRepository,
+    ): OAuth2AuthorizedClientManager {
+        return DefaultOAuth2AuthorizedClientManager(clientRegistrationRepository, authorizedClientRepository).apply {
+            setAuthorizedClientProvider(
+                OAuth2AuthorizedClientProviderBuilder.builder()
+                    .refreshToken()
+                    .build()
+            )
+        }
     }
 
     companion object {
         const val DISCORD_CALLBACK_URL = "/login/oauth2/code/discord"
         const val DISCORD_AUTH_URL = "/oauth2/authorization/discord"
-        const val AUTH_ROLE_PLAYER: String = "ROLE_PLAYER"
+        const val DISCORD_PROVIDER_ID: String = "discord"
     }
 }
