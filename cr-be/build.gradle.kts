@@ -103,6 +103,22 @@ jooq {
                     }
                 }
             }
+            strategy {
+                matchers {
+                    tables {
+                        table {
+                            expression = """crawl_roster\..*"""
+                            recordImplements = "${appPackage}.jooq.AuditColumns"
+                        }
+                    }
+                    fields {
+                        field {
+                            expression = "created_at|updated_at"
+                            recordMemberOverride = true
+                        }
+                    }
+                }
+            }
         }
     }
 }

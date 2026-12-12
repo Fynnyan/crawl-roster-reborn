@@ -1,9 +1,12 @@
 package org.codecranachan.roster
 
+import org.codecranachan.roster.test.AdjustableInstantSource
+import org.codecranachan.roster.test.TestTimeConfig
 import org.jooq.DSLContext
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.transaction.annotation.Transactional
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional
 )
 @ContextConfiguration
 @AutoConfigureMockMvc
+@Import(TestTimeConfig::class)
 abstract class CrawlRosterTestSetup {
 
     @Autowired
@@ -23,6 +27,9 @@ abstract class CrawlRosterTestSetup {
 
     @Autowired
     protected lateinit var mvc: MockMvc
+
+    @Autowired
+    protected lateinit var adjustableInstantSource: AdjustableInstantSource
 
     // api paths
     protected final val BASE = "/api"
