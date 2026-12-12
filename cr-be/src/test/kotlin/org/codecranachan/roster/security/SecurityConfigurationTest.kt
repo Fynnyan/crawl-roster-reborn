@@ -3,6 +3,7 @@ package org.codecranachan.roster.security
 import org.assertj.core.api.Assertions.assertThat
 import org.codecranachan.roster.CrawlRosterTestSetup
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_AUTH_URL
+import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_CALLBACK_URL
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.servlet.get
 import java.net.URI
@@ -26,7 +27,7 @@ class SecurityConfigurationTest : CrawlRosterTestSetup() {
             .hasParameter("response_type", "code")
             .hasParameter("scope", "identify guilds")
             .hasParameter("state")
-            .hasParameter("redirect_uri", "http://localhost/login/oauth2/code/discord")
+            .hasParameter("redirect_uri", "http://localhost$DISCORD_CALLBACK_URL")
     }
 
 }

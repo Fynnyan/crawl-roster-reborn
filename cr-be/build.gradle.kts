@@ -82,6 +82,11 @@ jooq {
                 inputSchema = dbSchema
                 excludes = "flyway_schema_history"
                 forcedTypes {
+                    forcedType {
+                        userType = "${appPackage}.domain.player.PlayerId"
+                        converter = "${appPackage}.jooq.JooqIdConverter(PlayerId::class)"
+                        includeExpression = """.*\.player\.player_id"""
+                    }
                     // enum converter for the player.spoken_languages column that uses varchar instead of enum
                     // as h2 doesn't support the enum array type.
                     forcedType {

@@ -2,12 +2,12 @@ package org.codecranachan.roster.jooq
 
 import org.assertj.core.api.Assertions.assertThat
 import org.codecranachan.roster.CrawlRosterTestSetup
+import org.codecranachan.roster.domain.player.PlayerId
 import org.codecranachan.roster.jooq.enums.Language
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import org.codecranachan.roster.jooq.tables.references.PLAYER
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
-import java.util.*
 
 class LanguageConverterTest : CrawlRosterTestSetup() {
 
@@ -15,7 +15,7 @@ class LanguageConverterTest : CrawlRosterTestSetup() {
     fun `assert the force type conversion for the enum array works`() {
 
         val player = PlayerRecord().apply {
-            playerId = UUID.randomUUID()
+            playerId = PlayerId.new()
             playerName = "Test"
             spokenLanguages = arrayOf(Language.ENG, Language.DEU)
         }
