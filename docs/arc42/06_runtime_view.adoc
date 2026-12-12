@@ -1,8 +1,32 @@
 == Runtime View
 
+=== Login & Registration
+
+ToDo: sequence diagram
+----
+== New User  Login ==
+- User login via web
+    - call the backend login endpint
+- Backend call to discords's IDP - auth code flow
+- On login error - redirect to web error page
+- On Success
+  - register player
+  - sync guild membership with linked guilds
+- redirect web
+== Rrturning User Login==
+- User login via web
+    - call the backend login endpint
+- Backend call to discords's IDP - auth code flow
+- On login error - redirect to web error page
+- On Success
+    - sync player data - username, display name and avatar reference.
+    - sync guild membership with linked guilds
+- redirect web
+----
+
 === Process: Linking a guild
 
-ToDO: sequence diagram
+ToDo: sequence diagram
 ----
 - User login & start linking process
     - web

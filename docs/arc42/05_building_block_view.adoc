@@ -15,18 +15,21 @@ package Application {
     [Backend] as be #LightGreen
     [Web frontend] as web #LightGreen
     database "App DB" as db
+    () "REST API" as api
+    () "Login" as login
 }
 actor User as usr
+be -- api
+be -l- login
+web -> login
+web --> api
+usr --> web
+usr --> dc
+gateway_api <.l.> be : Via bot integration
+be --> idp : OAuth2 Client\nAuthorization Code Flow
+be -d-> db
 
-usr -> web
-usr -> dc
-web --> be
-web --> idp : Auth-Code Flow
-gateway_api <.l.> be : via bot integration
-be -r-> idp : Ressource Server
-be --> db
-
-dc -[hidden]- gateway_api
+'dc -[hidden]- gateway_api
 ----
 
 [width="100%",cols="1,2,2,2",options="header"]
@@ -35,8 +38,10 @@ dc -[hidden]- gateway_api
 |Backend
 |Core of the application. JVM/Kotlin Spring Boot server.
 |Implement business logic for guilds, player profiles, events and tables and integrates with Discord.
-a|* REST API used by the web frontend
-* Uses Discord for authentication and authorization.
+
+Handles the User Session for the web. Integrates external IDP Providers, currently only Discord, Acts as OAuth2 Client
+a|* Provides a REST API used by the web frontend
+* Integrates the Discord OAuth2 login via the authorization-code flow.
 * Async communication with Discord through the Gateway API.
 
 |Web frontend
@@ -44,14 +49,14 @@ a|* REST API used by the web frontend
 |Provide a web interface for managing profiles, guilds, events and tables.
 a|* Used by users in a web browser
 * Calls the backend REST API
-* Integrate the Discord login via the authorization-code flow.
+* User Login/Session via the backend
 
 |App DB
 |Application database.
 
 A simple H2 database file that is versioned and mounted into the backens server
 
-See ADR-1
+See <<adr_1,ADR-1>>
 |Persist application data.
 a|* Used by the backend.
 
@@ -70,8 +75,10 @@ a|* Used by the backend's bot integration to sync data.
 |Discord IDP
 |Discord identity provider for the application.
 |Provide Discord-based identity and login so users do not need a separate application account.
-a|* Used by the web frontend.
-* Used by the backend.
+
+External applications can integrate Discord's OAuth2 Authorization Server. https://docs.discord.com/developers/topics/oauth2[Discord OAuth2 Documentation]
+a|
+* Used by the backend to authenticate users.
 
 |Discord Client
 |Discord's web or native client.

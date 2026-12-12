@@ -157,6 +157,14 @@ event_registration ||--|{ event_table
 
 __how to and logging markers__
 
+.Log Markers
+[cols="1,2",options="header"]
+|===
+|Name |Description
+|PLAYER | Log marker to identify actions of a player.
+|BOT | Log marker to to identify bot actions.
+|===
+
 === Open API Doc
 
 __usage of the open api tools_

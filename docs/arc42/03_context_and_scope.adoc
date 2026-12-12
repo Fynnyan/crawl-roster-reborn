@@ -9,12 +9,13 @@ skinparam note {
     borderColor none
 }
 
-"User / GM / Admin" as usr
+"Player / GM / Admin" as usr
 
 package Crawl-Roster as cr {
     [Crawl-Roster Backend] as cr_be  #LightGreen
     [Crawl-Roster Web] as cr_web  #LightGreen
     () "REST API" as cr_api
+    () "Login" as cr_login
 }
 
 [Discord] as disc #LightBlue
@@ -26,22 +27,21 @@ disc -l- dc
 disc -u- idp
 disc - api
 
-note "direct interaction with the app" as usr_cr_web
+note "Direct interaction with the app" as usr_cr_web
 usr -- usr_cr_web
 usr_cr_web -d-> cr_web
 
-note "interaction with the Discord guild,\nsee events, join them,\ncoordinate groups" as user_dc
+note "Interaction with the Discord guild,\nsee events, join them,\ncoordinate groups" as user_dc
 usr ------ user_dc
 user_dc --> dc
 
-cr_be -u- cr_api
+cr_web -[hidden]- cr_be
+cr_be -r- cr_api
 cr_web --> cr_api
+cr_be -l- cr_login
+cr_web --> cr_login
 
-note "SSO - Login via Discord" as cr_web_idp
-cr_web -r- cr_web_idp
-cr_web_idp -- idp
-
-note "Authenticate and\n Authorize User" as cr_be_idp
+note "Authenticate and\nAuthorize User" as cr_be_idp
 cr_be -- cr_be_idp
 cr_be_idp --> idp
 
@@ -55,7 +55,9 @@ cr_be_api .> api
 |Component | Description
 |Crawl-Roster Web | Website that provides a web view for the user and provides access to functionality that has no place in the context of the bot.
 |Crawl-Roster Backend | Core of the system that implements the business logic, persistence and integrates with the Discord APIs
-|Discord IDP | The app doesn't implement their own IDP, is connected to discord via a dedicated OIDC client.
+
+Login & Session management for the Web. Integrates with the IDP as Oauth2 client with Authorization Grant Flow.
+|Discord IDP | The app doesn't implement their own IDP, is connected to discord via a dedicated OAuth2 client.
 |Discord Bot API | The Discord Bot API that is integrated by the core component.
 
 The API is used to interact with the dedicated bot and sync the date between the two systems.

@@ -260,7 +260,7 @@ Manages the guilds and bot integration related data, can see the event statistic
 
 === Login & Authorization
 
-* Users can log in with Discord's SSO via OIDC in the Web GUI
+* Users can log in with their Discord account in the Web GUI.
 * The first login creates a `Player` from the Discord-ID. Uses the profile information
 ** The discord handle is stored and used as name
 * On a login the `Player` data data is updated.
