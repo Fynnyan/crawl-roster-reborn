@@ -2,6 +2,7 @@ package org.codecranachan.roster.security
 
 import org.assertj.core.api.Assertions.assertThat
 import org.codecranachan.roster.CrawlRosterTestSetup
+import org.codecranachan.roster.domain.discord.asSnowflake
 import org.codecranachan.roster.domain.player.DiscordUser
 import org.codecranachan.roster.domain.player.PlayerService
 import org.codecranachan.roster.security.DiscordOAuth2UserService.Companion.DISCORD_AVATAR_ATTRIBUTE
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.core.OAuth2AccessToken
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User
@@ -30,9 +30,6 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
     @Autowired
     private lateinit var playerService: PlayerService
 
-    @Autowired
-    private lateinit var registrations: ClientRegistrationRepository
-
     @BeforeEach
     fun setup() {
         adjustableInstantSource.setTo(now)
@@ -49,10 +46,10 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
 
     @Test
     fun `new Discord users are registered as players and returned as the principal`() {
-        val discordId = "discord-12345"
+        val discordId = "discord-12345".asSnowflake()
         val user = discordUser(
             mapOf(
-                DISCORD_ID_ATTRIBUTE to discordId,
+                DISCORD_ID_ATTRIBUTE to discordId.id,
                 DISCORD_USERNAME_ATTRIBUTE to "discord-handle",
                 DISCORD_GLOBAL_NAME_ATTRIBUTE to "Display Name",
                 DISCORD_AVATAR_ATTRIBUTE to "avatar-hash",
@@ -74,10 +71,10 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
 
     @Test
     fun `existing Discord users are not registered again`() {
-        val discordId = "discord-12345"
+        val discordId = "discord-12345".asSnowflake()
         val user = discordUser(
             mapOf(
-                DISCORD_ID_ATTRIBUTE to discordId,
+                DISCORD_ID_ATTRIBUTE to discordId.id,
                 DISCORD_USERNAME_ATTRIBUTE to "returning",
                 DISCORD_GLOBAL_NAME_ATTRIBUTE to "Updated",
                 DISCORD_AVATAR_ATTRIBUTE to "12345",

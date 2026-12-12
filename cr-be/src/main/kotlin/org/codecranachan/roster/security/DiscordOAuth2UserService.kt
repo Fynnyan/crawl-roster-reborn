@@ -1,5 +1,6 @@
 package org.codecranachan.roster.security
 
+import org.codecranachan.roster.domain.discord.asSnowflake
 import org.codecranachan.roster.domain.player.DiscordUser
 import org.codecranachan.roster.domain.player.PlayerService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
@@ -28,7 +29,7 @@ class DiscordOAuth2UserService(
             )
         val globalName = oAuth2User.getAttribute<String>(DISCORD_GLOBAL_NAME_ATTRIBUTE)
         val player = DiscordUser(
-            discordId = discordId,
+            discordId = discordId.asSnowflake(),
             discordUsername = username,
             discordHandle = globalName,
             discordAvatarId = oAuth2User.getAttribute(DISCORD_AVATAR_ATTRIBUTE)

@@ -87,6 +87,11 @@ jooq {
                         converter = "${appPackage}.jooq.JooqIdConverter(PlayerId::class)"
                         includeExpression = """.*\.player\.player_id"""
                     }
+                    forcedType {
+                        userType = "${appPackage}.domain.discord.Snowflake"
+                        converter = "${appPackage}.jooq.JooqSnowflakeConverter"
+                        includeTypes = "discord_snowflake"
+                    }
                     // enum converter for the player.spoken_languages column that uses varchar instead of enum
                     // as h2 doesn't support the enum array type.
                     forcedType {

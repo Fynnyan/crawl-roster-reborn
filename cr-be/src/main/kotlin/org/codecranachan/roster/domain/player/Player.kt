@@ -1,6 +1,7 @@
 package org.codecranachan.roster.domain.player
 
 import org.codecranachan.roster.domain.Id
+import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.infrastrucutre.newUUID7
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import java.util.*
@@ -17,7 +18,7 @@ value class PlayerId(override val id: UUID) : Id {
 }
 
 data class DiscordUser(
-    val discordId: String,
+    val discordId: Snowflake,
     /**
      * Discord user’s username, not unique across the discord platform
      * Used to identify the player, used in mentions

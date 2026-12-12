@@ -1,5 +1,6 @@
 package org.codecranachan.roster.domain.player
 
+import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.infrastrucutre.RosterRepository
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import org.codecranachan.roster.jooq.tables.references.PLAYER
@@ -32,7 +33,7 @@ class PlayerRepository(
             ?.let { PlayerModel(it) }
     }
 
-    fun getPlayerByDiscordId(discordId: String): PlayerModel? {
+    fun getPlayerByDiscordId(discordId: Snowflake): PlayerModel? {
         return jooq
             .selectFrom(PLAYER)
             .where(PLAYER.DISCORD_ID.eq(discordId))

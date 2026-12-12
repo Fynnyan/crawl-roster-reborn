@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.transaction.annotation.Transactional
@@ -30,6 +31,9 @@ abstract class CrawlRosterTestSetup {
 
     @Autowired
     protected lateinit var adjustableInstantSource: AdjustableInstantSource
+
+    @Autowired
+    protected lateinit var registrations: ClientRegistrationRepository
 
     // api paths
     protected final val BASE = "/api"

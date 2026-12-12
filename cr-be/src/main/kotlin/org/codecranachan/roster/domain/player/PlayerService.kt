@@ -1,5 +1,6 @@
 package org.codecranachan.roster.domain.player
 
+import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.infrastrucutre.LogMarkers
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import org.slf4j.Logger
@@ -7,7 +8,9 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 @Service
-class PlayerService(private val playerRepository: PlayerRepository) {
+class PlayerService(
+    private val playerRepository: PlayerRepository,
+) {
 
     fun syncPlayerData(user: DiscordUser): PlayerModel {
 
@@ -25,6 +28,7 @@ class PlayerService(private val playerRepository: PlayerRepository) {
                     discordUsername = user.discordUsername
                     discordAvatarId = user.discordAvatarId
                 }
+                logger.info(LogMarkers.PLAYER, "Updating existing player {}", updated.playerId)
                 playerRepository.updatePlayer(updated)
             }
 
@@ -32,7 +36,7 @@ class PlayerService(private val playerRepository: PlayerRepository) {
     }
 
 
-    fun getPlayerByDiscordId(discordId: String): PlayerModel? {
+    fun getPlayerByDiscordId(discordId: Snowflake): PlayerModel? {
         return playerRepository.getPlayerByDiscordId(discordId)
     }
 
