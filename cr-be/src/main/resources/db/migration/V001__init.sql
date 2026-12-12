@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS player
     player_name      VARCHAR(100)   NOT NULL,
     discord_id       discord_snowflake UNIQUE,
     discord_handle   VARCHAR(100),
-    discord_avatar   VARCHAR(255),
+    discord_avatar_id   VARCHAR(255),
     -- h2 at the moment doesn't support enum arrays. fallback on char.
     spoken_languages char(3) ARRAY NOT NULL
 );
