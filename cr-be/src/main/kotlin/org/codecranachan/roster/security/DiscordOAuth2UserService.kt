@@ -1,6 +1,6 @@
 package org.codecranachan.roster.security
 
-import org.codecranachan.roster.domain.player.PlayerRegistration
+import org.codecranachan.roster.domain.player.DiscordUser
 import org.codecranachan.roster.domain.player.PlayerService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService
@@ -27,16 +27,14 @@ class DiscordOAuth2UserService(
                 OAuth2Error("invalid_user_info", "Discord username not set", null),
             )
         val globalName = oAuth2User.getAttribute<String>(DISCORD_GLOBAL_NAME_ATTRIBUTE)
-        val newPlayer = PlayerRegistration(
-            playerName = globalName ?: username,
+        val player = DiscordUser(
             discordId = discordId,
-            discordHandle = username,
+            discordUsername = username,
+            discordHandle = globalName,
             discordAvatarId = oAuth2User.getAttribute(DISCORD_AVATAR_ATTRIBUTE)
         )
 
-        if (playerService.getPlayerByDiscordId(discordId) == null) {
-            playerService.registerPlayer(newPlayer)
-        }
+        playerService.syncPlayerData(player)
 
         return oAuth2User
     }

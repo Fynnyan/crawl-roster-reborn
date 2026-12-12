@@ -1,6 +1,7 @@
 package org.codecranachan.roster.domain.player
 
 import org.codecranachan.roster.infrastrucutre.LogMarkers
+import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -8,10 +9,28 @@ import org.springframework.stereotype.Service
 @Service
 class PlayerService(private val playerRepository: PlayerRepository) {
 
-    fun registerPlayer(newPlayer: PlayerRegistration): PlayerModel {
-        logger.info(LogMarkers.PLAYER, "Registering new player {}", newPlayer.playerId)
-        return playerRepository.createPlayer(newPlayer.toRecord())
+    fun syncPlayerData(user: DiscordUser): PlayerModel {
+
+        val maybePlayer = getPlayerByDiscordId(user.discordId)
+
+        val updatedPlayer: PlayerModel =
+            if (maybePlayer == null) {
+                val newPlayer = user.asNewPlayerRecord()
+                logger.info(LogMarkers.PLAYER, "Registering new player {}", newPlayer.playerId)
+                playerRepository.createPlayer(newPlayer)
+            } else {
+                val updated: PlayerRecord = maybePlayer.record.apply {
+                    playerName = user.playerName
+                    // Discords username can be changed by the user, so we need to update it
+                    discordUsername = user.discordUsername
+                    discordAvatarId = user.discordAvatarId
+                }
+                playerRepository.updatePlayer(updated)
+            }
+
+        return updatedPlayer
     }
+
 
     fun getPlayerByDiscordId(discordId: String): PlayerModel? {
         return playerRepository.getPlayerByDiscordId(discordId)

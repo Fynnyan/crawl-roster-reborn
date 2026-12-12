@@ -2,7 +2,6 @@ package org.codecranachan.roster.domain.player
 
 import org.codecranachan.roster.domain.Id
 import org.codecranachan.roster.infrastrucutre.newUUID7
-import org.codecranachan.roster.jooq.enums.Language
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import java.util.*
 
@@ -17,21 +16,27 @@ value class PlayerId(override val id: UUID) : Id {
     }
 }
 
-data class PlayerRegistration(
-    val playerName: String,
-    val discordId: String?,
+data class DiscordUser(
+    val discordId: String,
+    /**
+     * Discord user’s username, not unique across the discord platform
+     * Used to identify the player, used in mentions
+     */
+    val discordUsername: String,
+    /**
+     * Discord display name
+     */
     val discordHandle: String?,
     val discordAvatarId: String?,
 ) {
-    val playerId: PlayerId = PlayerId.new()
-    val spokenLanguages: List<Language> = emptyList()
+    val playerName: String = discordHandle ?: discordUsername
 
-    fun toRecord() = PlayerRecord(
-        playerId = playerId,
+    fun asNewPlayerRecord() = PlayerRecord(
+        playerId = PlayerId.new(),
         playerName = playerName,
+        discordUsername = discordUsername,
         discordId = discordId,
-        discordHandle = discordHandle,
         discordAvatarId = discordAvatarId,
-        spokenLanguages = spokenLanguages.toTypedArray()
+        spokenLanguages = emptyArray()
     )
 }

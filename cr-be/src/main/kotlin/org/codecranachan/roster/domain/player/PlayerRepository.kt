@@ -4,13 +4,24 @@ import org.codecranachan.roster.infrastrucutre.RosterRepository
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
 import org.codecranachan.roster.jooq.tables.references.PLAYER
 import org.jooq.DSLContext
+import java.time.Clock
 
 @RosterRepository
-class PlayerRepository(private val jooq: DSLContext) {
+class PlayerRepository(
+    private val clock: Clock,
+    private val jooq: DSLContext
+) {
 
     fun createPlayer(newPlayer: PlayerRecord): PlayerModel {
+        newPlayer.setCreated(clock)
         jooq.executeInsert(newPlayer)
         return getPlayerById(newPlayer.playerId!!)!!
+    }
+
+    fun updatePlayer(updated: PlayerRecord): PlayerModel {
+        updated.setUpdated(clock)
+        jooq.executeUpdate(updated)
+        return getPlayerById(updated.playerId!!)!!
     }
 
     fun getPlayerById(id: PlayerId): PlayerModel? {
