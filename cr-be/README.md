@@ -28,3 +28,14 @@ The following tasks are part of the execution chain:
 * `flywayMigrate` - create h2db and flyway migrate
 * `jooqCodegen` - generate jooq code
 * `openApiGenerate` - generate api models and controllers and service interfaces
+
+## Spring 
+
+### Spring Profiles
+
+Spring profiles are used to enable/disable certain features of the backend.
+Besides that, for deployments the profile will contain env name.  
+
+* `default` - the default profile, used for local development
+* `test` - profile for testing, used for local and ci testing 
+* `prod` - production
