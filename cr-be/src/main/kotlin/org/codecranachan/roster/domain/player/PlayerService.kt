@@ -1,6 +1,6 @@
 package org.codecranachan.roster.domain.player
 
-import org.codecranachan.roster.domain.discord.DiscordApiClient
+import org.codecranachan.roster.domain.discord.DiscordApi
 import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.domain.guild.GuildRepository
 import org.codecranachan.roster.infrastrucutre.LogMarkers
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional
 class PlayerService(
     private val playerRepository: PlayerRepository,
     private val guildRepository: GuildRepository,
-    private val discordApiClient: DiscordApiClient,
+    private val discordApi: DiscordApi,
 ) {
 
     @Transactional
@@ -44,28 +44,37 @@ class PlayerService(
     }
 
     fun syncGuildMembership(playerId: PlayerId) {
-        val usersGilds = discordApiClient.getCurrentUserGuilds().associateBy { it.id }
-        val guilds = guildRepository.listGuilds()
+        val usersGilds = discordApi.getCurrentUserGuilds().associateBy { it.id }
 
-        if (guilds.isNotEmpty()) {
-            val memberships = guilds.map { guild ->
-                val rolesForGuild = discordApiClient.getCurrentUserGuildRoles(guild.discordId)
-                val matches = guild.findMatchingRoles(rolesForGuild.roles)
+        if (usersGilds.isEmpty()) {
+            logger.info(LogMarkers.PLAYER, "Player {} has not joined any discord guilds.", playerId)
+            return
+        }
 
-                GuildMembershipRecord().apply {
-                    this.guildId = guild.guildId
-                    this.playerId = playerId
-                    this.isAdmin =
-                        usersGilds[guild.discordId]?.isAdmin() == true ||
-                        matches.any { it.appRole == AppRole.GUILD_ADMIN }
-                    this.isGameMaster = matches.any { it.appRole == AppRole.GAME_MASTER }
-                }
+        val availableGuilds = guildRepository.listGuilds()
+        val joinedGuilds = availableGuilds.filter { usersGilds.containsKey(it.discordId) }
+        val memberships = joinedGuilds.map { guild ->
+
+            val rolesForGuild = discordApi.getCurrentUserGuildRoles(guild.discordId)
+            val roleMatches = guild.findMatchingRoles(rolesForGuild.roles)
+
+            GuildMembershipRecord().apply {
+                this.guildId = guild.guildId
+                this.playerId = playerId
+                this.isAdmin =
+                    usersGilds[guild.discordId]?.isAdmin() == true ||
+                    roleMatches.any { it.appRole == AppRole.GUILD_ADMIN }
+                this.isGameMaster = roleMatches.any { it.appRole == AppRole.GAME_MASTER }
             }
+        }
+        if (memberships.isNotEmpty()) {
             guildRepository.updateGuildMemberships(memberships)
             logger.info(
                 LogMarkers.PLAYER,
                 "Updated guild membership {} for player {}", memberships.map { it.guildId }, playerId
             )
+        } else {
+            logger.info(LogMarkers.PLAYER, "No membership updates for player {}", playerId)
         }
     }
 

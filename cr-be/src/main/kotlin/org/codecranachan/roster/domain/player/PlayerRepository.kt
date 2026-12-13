@@ -1,8 +1,10 @@
 package org.codecranachan.roster.domain.player
 
 import org.codecranachan.roster.domain.discord.Snowflake
+import org.codecranachan.roster.domain.guild.GuildId
 import org.codecranachan.roster.infrastrucutre.RosterRepository
 import org.codecranachan.roster.jooq.tables.records.PlayerRecord
+import org.codecranachan.roster.jooq.tables.references.GUILD_MEMBERSHIP
 import org.codecranachan.roster.jooq.tables.references.PLAYER
 import org.jooq.DSLContext
 import java.time.Clock
@@ -39,6 +41,14 @@ class PlayerRepository(
             .where(PLAYER.DISCORD_ID.eq(discordId))
             .fetchOne()
             ?.let { PlayerModel(it) }
+    }
+
+    fun getGuildMembership(playerId: PlayerId, guildId: GuildId): PlayerGuildMembership? {
+        return jooq
+            .selectFrom(GUILD_MEMBERSHIP)
+            .where(GUILD_MEMBERSHIP.PLAYER_ID.eq(playerId))
+            .and(GUILD_MEMBERSHIP.GUILD_ID.eq(guildId))
+            .fetchOne { PlayerGuildMembership(playerId, it) }
     }
 }
 
