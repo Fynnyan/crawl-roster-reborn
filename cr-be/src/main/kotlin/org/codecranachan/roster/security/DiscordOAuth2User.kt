@@ -23,7 +23,7 @@ data class DiscordOAuth2User(
     }
 
     override fun getAuthorities(): Collection<GrantedAuthority> {
-        return listOf(SimpleGrantedAuthority(DEFAULT_ROSTER_AUTHORITY))
+        return listOf(SimpleGrantedAuthority(DEFAULT_ROSTER_Role))
     }
 
     override fun getName(): String {
@@ -31,7 +31,7 @@ data class DiscordOAuth2User(
     }
 
     companion object {
-        val DEFAULT_ROSTER_AUTHORITY = "ROLE_${AppRole.PLAYER.literal}"
+        val DEFAULT_ROSTER_Role = "ROLE_${AppRole.PLAYER.literal}"
         const val DISCORD_ID_ATTRIBUTE = "id"
         const val DISCORD_GLOBAL_NAME_ATTRIBUTE = "global_name"
         const val DISCORD_AVATAR_ATTRIBUTE = "avatar"

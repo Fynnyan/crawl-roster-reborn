@@ -2,6 +2,7 @@ package org.codecranachan.roster
 
 import org.codecranachan.roster.test.AdjustableInstantSource
 import org.codecranachan.roster.test.TestTimeConfig
+import org.codecranachan.roster.test.discord.TestDiscordApiConfiguration
 import org.jooq.DSLContext
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -22,7 +23,7 @@ import org.wiremock.spring.EnableWireMock
 @ContextConfiguration
 @AutoConfigureMockMvc
 @EnableWireMock
-@Import(TestTimeConfig::class)
+@Import(TestTimeConfig::class, TestDiscordApiConfiguration::class)
 abstract class CrawlRosterTestSetup {
 
     @Autowired

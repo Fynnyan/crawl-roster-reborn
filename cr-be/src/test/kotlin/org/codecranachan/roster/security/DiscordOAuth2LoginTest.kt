@@ -9,31 +9,37 @@ import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_AVA
 import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_GLOBAL_NAME_ATTRIBUTE
 import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_ID_ATTRIBUTE
 import org.codecranachan.roster.security.DiscordOAuth2User.Companion.DISCORD_USERNAME_ATTRIBUTE
+import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_PROVIDER_ID
+import org.codecranachan.roster.test.discord.DiscordApiStubs
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.core.OAuth2AccessToken
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User
 import org.springframework.security.oauth2.core.user.OAuth2User
 import java.time.Instant
-import java.time.InstantSource
 import java.time.LocalDateTime
 import java.time.ZoneOffset.UTC
 
-class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
-
-    @Autowired
-    private lateinit var instantSource: InstantSource
+class DiscordOAuth2LoginTest : CrawlRosterTestSetup() {
 
     @Autowired
     private lateinit var playerService: PlayerService
 
+    @Autowired
+    private lateinit var loginSuccessHandler: DiscordAuthenticationSuccessHandler
+
     @BeforeEach
     fun setup() {
         adjustableInstantSource.setTo(now)
+        DiscordApiStubs.stubForGetCurrentUserGuilds("[]")
     }
 
     @AfterEach
@@ -57,8 +63,7 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
             ),
         )
 
-        val principal = callServiceWith(user).loadUser(userRequest())
-        val player = playerService.getPlayerByDiscordId(discordId)
+        val principal = DiscordOAuth2UserService({ user }).loadUser(userRequest())
 
         assertThat(principal).isEqualTo(
             DiscordOAuth2User(
@@ -70,6 +75,10 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
                 )
             )
         )
+
+        invokeLoginSuccessHandler(principal)
+
+        val player = playerService.getPlayerByDiscordId(discordId)
         assertThat(player).isNotNull
         assertThat(player!!.record.playerName).isEqualTo("Display Name")
         assertThat(player.record.discordId).isEqualTo(discordId)
@@ -98,8 +107,7 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
         val later = now.plusHours(1)
         adjustableInstantSource.setTo(later)
 
-        val resolvedPrincipal = callServiceWith(user).loadUser(userRequest())
-        val player = playerService.getPlayerByDiscordId(discordId)!!
+        val resolvedPrincipal = DiscordOAuth2UserService({ user }).loadUser(userRequest())
 
         assertThat(resolvedPrincipal).isEqualTo(
             DiscordOAuth2User(
@@ -111,6 +119,11 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
                 )
             )
         )
+
+        invokeLoginSuccessHandler(resolvedPrincipal)
+
+        val player = playerService.getPlayerByDiscordId(discordId)!!
+
         assertThat(player.record.playerId).isEqualTo(existingPlayer.record.playerId)
         assertThat(player.record.playerName).isEqualTo("Updated")
         assertThat(player.record.discordId).isEqualTo(discordId)
@@ -120,14 +133,29 @@ class DiscordOAuth2UserServiceTest : CrawlRosterTestSetup() {
         assertThat(player.record.updatedAt).isEqualTo(later)
     }
 
-    private fun callServiceWith(user: OAuth2User) =
-        DiscordOAuth2UserService({ user })
+    private fun invokeLoginSuccessHandler(principal: OAuth2User) {
+        val authentication = OAuth2AuthenticationToken(
+            principal,
+            principal.authorities,
+            DISCORD_PROVIDER_ID,
+        )
+        val response = MockHttpServletResponse()
+
+        SecurityContextHolder.getContext().authentication = authentication
+        try {
+            loginSuccessHandler.onAuthenticationSuccess(MockHttpServletRequest(), response, authentication)
+        } finally {
+            SecurityContextHolder.clearContext()
+        }
+
+        assertThat(response.redirectedUrl).`as`("The handler redirect to the homepage").isEqualTo("/")
+    }
 
     private fun resolvedOAuthUser(attributes: Map<String, Any>) =
-        DefaultOAuth2User(listOf(SimpleGrantedAuthority("BOB")), attributes, DISCORD_ID_ATTRIBUTE)
+        DefaultOAuth2User(listOf(SimpleGrantedAuthority("identify")), attributes, DISCORD_ID_ATTRIBUTE)
 
     private fun userRequest(): OAuth2UserRequest {
-        val registration = requireNotNull(registrations.findByRegistrationId("discord"))
+        val registration = registrations.findByRegistrationId("discord")!!
         val now = Instant.now()
         val accessToken = OAuth2AccessToken(
             OAuth2AccessToken.TokenType.BEARER,

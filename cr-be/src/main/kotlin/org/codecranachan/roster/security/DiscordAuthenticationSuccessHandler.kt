@@ -11,6 +11,7 @@ class DiscordAuthenticationSuccessHandler(
     private val playerService: PlayerService
 ) : AuthenticationSuccessHandler {
 
+    // always redirect to the home page
     val defaultSuccessHandler = SimpleUrlAuthenticationSuccessHandler("/")
 
     override fun onAuthenticationSuccess(

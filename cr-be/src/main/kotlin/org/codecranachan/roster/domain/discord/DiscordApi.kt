@@ -3,8 +3,10 @@ package org.codecranachan.roster.domain.discord
 import discord4j.rest.route.Routes
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_PROVIDER_ID
 import org.springframework.boot.context.properties.ConfigurationProperties
+import org.springframework.context.annotation.Bean
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
+import org.springframework.http.client.ClientHttpRequestInterceptor
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager
 import org.springframework.security.oauth2.client.web.client.OAuth2ClientHttpRequestInterceptor
 import org.springframework.stereotype.Component
@@ -22,7 +24,7 @@ class DiscordRestClientConfiguration(
 
 @Component
 class DiscordApi(
-    authorizedClientManager: OAuth2AuthorizedClientManager,
+    bearerTokenInterceptor: ClientHttpRequestInterceptor,
     restClientBuilder: RestClient.Builder,
     configuration: DiscordRestClientConfiguration,
 ) {
@@ -30,11 +32,7 @@ class DiscordApi(
     private val client = restClientBuilder
         .baseUrl(configuration.baseUrl)
         .defaultHeader(HttpHeaders.ACCEPT, APPLICATION_JSON_VALUE)
-        .requestInterceptor(
-            OAuth2ClientHttpRequestInterceptor(authorizedClientManager).apply {
-                setClientRegistrationIdResolver { DISCORD_PROVIDER_ID }
-            }
-        )
+        .requestInterceptor(bearerTokenInterceptor)
         .build()
 
     /**
@@ -70,3 +68,14 @@ class DiscordApi(
     }
 }
 
+@Component
+class DiscordBearerTokenInterceptor(
+    private val authorizedClientManager: OAuth2AuthorizedClientManager
+) {
+    @Bean
+    fun bearerTokenInterceptor(): ClientHttpRequestInterceptor {
+        return OAuth2ClientHttpRequestInterceptor(authorizedClientManager).apply {
+            setClientRegistrationIdResolver { DISCORD_PROVIDER_ID }
+        }
+    }
+}
