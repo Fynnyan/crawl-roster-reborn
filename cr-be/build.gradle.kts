@@ -50,8 +50,9 @@ tasks.named("compileKotlin") {
     dependsOn("openApiGenerate")
 }
 
-val dbDir = layout.projectDirectory.dir("generated/db")
-val dbJdbc = "jdbc:h2:file:${dbDir}/db"
+val dbMigrationsDir = layout.projectDirectory.dir("/src/main/resources/db/migration")
+val buildDbDir = layout.buildDirectory.dir("database")
+val dbJdbc get() = "jdbc:h2:file:${buildDbDir.get()}/db"
 val dbSchema = "crawl_roster"
 val dbUser = "cr_db_user"
 val dbPw = ""
@@ -63,6 +64,10 @@ flyway {
     schemas = arrayOf(dbSchema)
     createSchemas = true
     ignoreMigrationPatterns = arrayOf("repeatable:*")
+}
+
+tasks.named("flywayMigrate") {
+    inputs.files(fileTree(dbMigrationsDir))
 }
 
 jooq {
@@ -133,7 +138,11 @@ jooq {
         }
     }
 }
-tasks["jooqCodegen"].dependsOn("flywayMigrate")
+tasks.named("jooqCodegen"){
+    dependsOn("flywayMigrate")
+    inputs.files(fileTree(dbMigrationsDir))
+    outputs.files(fileTree(generatedSourcesDir.map { it.dir("jooq") }))
+}
 
 openApiGenerate {
     generatorName.set("kotlin-spring")
@@ -176,7 +185,7 @@ tasks.register<Copy>("copy-api-spec") {
 
 tasks.register<Delete>("clean-db") {
     description = "Clean DB - delete the H2 db file."
-    delete(dbDir)
+    delete(buildDbDir)
 }
 
 tasks.withType<Test> {
