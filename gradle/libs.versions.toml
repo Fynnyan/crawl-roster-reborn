@@ -18,6 +18,8 @@ springBoot = "4.2.0"
 kotlin = "2.4.20"
 h2db = "2.5.250"
 discord4j = "3.3.4"
+wiremock = "4.4.3"
+mockitoKotlin = "6.4.0"
 
 [plugins]
 # docs
@@ -40,3 +42,5 @@ kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 [libraries]
 h2db = { group = "com.h2database", name = "h2", version.ref = "h2db" }
 discord4j = { group = "com.discord4j", name = "discord4j-core", version.ref = "discord4j"}
+wiremock = { group = "org.wiremock.integrations", name = "wiremock-spring-boot", version.ref = "wiremock"}
+mockitoKotlin = { group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = "mockitoKotlin"}

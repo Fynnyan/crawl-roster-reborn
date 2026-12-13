@@ -2,6 +2,7 @@ package org.codecranachan.roster.domain.discord
 
 import discord4j.rest.route.Routes
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_PROVIDER_ID
+import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager
@@ -10,15 +11,24 @@ import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
+@ConfigurationProperties(prefix = "roster.discord.rest-api")
+class DiscordRestClientConfiguration(
+    /**
+     * Base URL of the Discord REST API, reuse the provided url form the discord4j library
+     * to be compatible, use the same api version as the library. Is used as reference.
+     */
+    val baseUrl: String = Routes.BASE_URL,
+)
 
 @Component
-class DiscordApiClient(
+class DiscordApi(
     authorizedClientManager: OAuth2AuthorizedClientManager,
     restClientBuilder: RestClient.Builder,
+    configuration: DiscordRestClientConfiguration,
 ) {
 
     private val client = restClientBuilder
-        .baseUrl(Routes.BASE_URL)
+        .baseUrl(configuration.baseUrl)
         .defaultHeader(HttpHeaders.ACCEPT, APPLICATION_JSON_VALUE)
         .requestInterceptor(
             OAuth2ClientHttpRequestInterceptor(authorizedClientManager).apply {

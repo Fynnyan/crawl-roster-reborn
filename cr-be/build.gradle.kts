@@ -62,6 +62,7 @@ flyway {
     password = dbPw
     schemas = arrayOf(dbSchema)
     createSchemas = true
+    ignoreMigrationPatterns = arrayOf("repeatable:*")
 }
 
 jooq {
@@ -206,6 +207,8 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-restclient-test")
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation(libs.wiremock)
+    testImplementation(libs.mockitoKotlin)
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(kotlin("test"))

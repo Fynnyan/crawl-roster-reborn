@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.transaction.annotation.Transactional
+import org.wiremock.spring.EnableWireMock
 
 @Transactional
 @SpringBootTest(
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional
 )
 @ContextConfiguration
 @AutoConfigureMockMvc
+@EnableWireMock
 @Import(TestTimeConfig::class)
 abstract class CrawlRosterTestSetup {
 

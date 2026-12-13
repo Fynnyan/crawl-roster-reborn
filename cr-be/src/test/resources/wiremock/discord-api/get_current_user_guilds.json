@@ -1,0 +1,29 @@
+[
+  {
+    "id": "100000000000000000",
+    "name": "Guild where user is member",
+    "icon": "4af2b19e8f5e45b98b1c19fad83cd597",
+    "banner": null,
+    "owner": false,
+    "permissions": "2222085186768449",
+    "features": ["NEWS"]
+  },
+  {
+    "id": "200000000000000000",
+    "name": "Guild where user is owner",
+    "icon": null,
+    "banner": null,
+    "owner": true,
+    "permissions": "2222085186768449",
+    "features": []
+  },
+  {
+    "id": "300000000000000000",
+    "name": "Guild where user is admin",
+    "icon": null,
+    "banner": null,
+    "owner": false,
+    "permissions": "18014398509481983",
+    "features": []
+  }
+]
