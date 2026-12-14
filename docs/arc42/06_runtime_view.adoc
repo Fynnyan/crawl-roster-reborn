@@ -2,27 +2,58 @@
 
 === Login & Registration
 
-ToDo: sequence diagram
+[plantuml]
 ----
-== New User  Login ==
-- User login via web
-    - call the backend login endpint
-- Backend call to discords's IDP - auth code flow
-- On login error - redirect to web error page
-- On Success
-  - register player
-  - sync guild membership with linked guilds
-- redirect web
-== Rrturning User Login==
-- User login via web
-    - call the backend login endpint
-- Backend call to discords's IDP - auth code flow
-- On login error - redirect to web error page
-- On Success
-    - sync player data - username, display name and avatar reference.
-    - sync guild membership with linked guilds
-- redirect web
+@startuml
+actor "Player" as player
+participant "OAuth2LoginHandler" as backend
+participant "Discord" as discord
+participant "DiscordAuthenticationSuccessHandler" as handler
+participant "PlayerService" as service
+database "Database" as db
+
+autonumber
+player++
+player -> backend ++ : **Login**\nGET /oauth2/authorization/discord
+backend -> discord: **Authenticate player**\nAuthorization Code Flow,\n messages for player omitted
+discord --> backend: **Authorization and player details**
+backend -> backend : **On login success**\nCreate server side session
+backend -> handler ++ : Invoke login success handler
+handler -> service ++ : syncPlayerData(player)
+service -> db: Find player by discord id
+
+autonumber stop
+alt First login - player doesn't exists
+    service -> db: **8** Register new player
+else Returning player - player with discord id exists
+    service -> db: **8** Update player data
+end
+autonumber 9
+service --> handler -- : Return PlayerModel
+handler -> service ++ : syncGuildMembership(playerId)
+service -> discord: **Get player's guilds** - GET /users/@me/guilds
+opt Player has joined discord guilds - discord response not empty
+    service -> db: Get linked guilds
+    loop Match linked Guild to discord guild
+        service -> discord: **Get player's guild membership**\nGET /users/@me/guilds/{guild.id}/member
+    end
+    opt Matching memberships exist
+        service -> db: Update memberships and roles
+    end
+end
+service --> handler -- : **Sync complete**
+handler --> backend --
+backend --> player --: Redirect to /
+@enduml
 ----
+The player starts login through `/oauth2/authorization/discord`. Spring Security authenticates the player using Discord's OAuth2 authorization code flow.On success, creates a server-side session and invokes the authentication success handler to synchronizes the player's data and guild memberships.
+
+* On First login - if no player with the Discord ID exists, the application registers a new player.
+* Returning player - if a player already exists, the application updates their name, Discord username, and avatar reference.
+
+For either login, the application retrieves the player's Discord guilds and matches them against guilds linked to the application. For each match, it retrieves the player's membership from Discord and updates their application membership and roles.
+
+Finally, the player is redirected to the homepage (`/`).
 
 === Process: Linking a guild
 
