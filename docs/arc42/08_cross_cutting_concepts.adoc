@@ -170,6 +170,17 @@ event_registration ||--|{ event_table
 
 ----
 
+=== Ids
+
+In the app we have technical ids and discord's snowflake ids.
+
+In the code we use kotlin's `value class` to create domain specific types to prevent accidental conflicts and gain clarity in the code.
+
+For technical ides use `UUID` v7 this prevents collisions and v7 makes it possible to use the ids for sorting.
+
+https://docs.discord.com/developers/reference#snowflakes[Discords's Snowflake] ids are stored as `String` instead of the possible `ULong`. In responses form Discord's api the snowflake is a string. Using `String` prevents possible conversion issues and enables future non unsigned integer ids.
+
+
 === Logging
 
 __how to and logging markers__
