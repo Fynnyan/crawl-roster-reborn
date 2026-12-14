@@ -192,6 +192,11 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
+// Fix reactor bom version for discord4j in the spring dependency management.
+// discord4j uses the reactor-extra:3.6.2 version that is not compatible with newer reactor-core.
+// use the bom version discord4j uses.
+extra["reactor-bom.version"] = "2025.0.8"
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-h2console")
     implementation("org.springframework.boot:spring-boot-starter-flyway")

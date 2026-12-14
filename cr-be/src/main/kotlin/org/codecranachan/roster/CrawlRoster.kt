@@ -7,7 +7,8 @@ import org.springframework.boot.runApplication
 
 @SpringBootApplication
 @EnableConfigurationProperties(
-    DiscordRestClientConfiguration::class
+    DiscordRestClientConfiguration::class,
+    CrawlRosterConfiguration::class
 )
 class CrawlRoster
 
