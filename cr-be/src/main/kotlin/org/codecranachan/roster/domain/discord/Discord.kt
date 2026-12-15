@@ -14,7 +14,6 @@ data class UsersDiscordGuild(
      * [Permission Doc](https://docs.discord.com/developers/topics/permissions)
      */
     val permissions: Long?,
-    val roles: List<String> = emptyList()
 ) {
     companion object {
         private const val ADMINISTRATOR_FLAG: Long = 0x8L
