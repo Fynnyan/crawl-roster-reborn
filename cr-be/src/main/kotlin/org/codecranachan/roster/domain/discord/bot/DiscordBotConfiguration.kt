@@ -8,7 +8,7 @@ import org.codecranachan.roster.infrastrucutre.LogMarkers
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -21,11 +21,11 @@ class DiscordBotConfiguration {
 
     @PostConstruct
     fun init() {
-        if (token == null) logger.info(LogMarkers.BOT, "Discord bot token is not set, bot is disabled!")
+        if (token.isNullOrBlank()) logger.info(LogMarkers.BOT, "Discord bot token is not set, bot is disabled!")
     }
 
     @Bean
-    @ConditionalOnProperty(name = [BOT_TOKEN_PROPERTY])
+    @ConditionalOnExpression("'\${$BOT_TOKEN_PROPERTY}' != null && !'\${$BOT_TOKEN_PROPERTY}'.isBlank()")
     fun <E : Event> gatewayDiscordClient(discordEventListeners: List<DiscordEventListener<E>>): GatewayDiscordClient? {
         logger.info(LogMarkers.BOT, "Bot connecting to discord gateway...")
         val gatewayClient = DiscordClientBuilder.create(token!!).build().login().block()
