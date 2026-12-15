@@ -1,9 +1,15 @@
 package org.codecranachan.roster
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
+import discord4j.core.event.domain.Event
 import org.codecranachan.roster.test.AdjustableInstantSource
 import org.codecranachan.roster.test.TestTimeConfig
 import org.codecranachan.roster.test.discord.TestDiscordApiConfiguration
+import org.codecranachan.roster.test.discord.bot.GatewayDiscordClientTestFixture
 import org.jooq.DSLContext
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
@@ -37,6 +43,22 @@ abstract class CrawlRosterTestSetup {
 
     @Autowired
     protected lateinit var registrations: ClientRegistrationRepository
+
+    @Autowired
+    protected lateinit var discordMockClient: GatewayDiscordClientTestFixture<Event>
+
+    protected fun <C> withLogAppender(clazz: Class<C>, test: (ListAppender<ILoggingEvent>) -> Unit) {
+        val logger = LoggerFactory.getLogger(clazz) as Logger
+        val appender = ListAppender<ILoggingEvent>()
+        appender.start()
+        logger.addAppender(appender)
+        try {
+            test(appender)
+        } finally {
+            logger.detachAppender(appender)
+            appender.stop()
+        }
+    }
 
     // api paths
     protected final val BASE = "/api"
