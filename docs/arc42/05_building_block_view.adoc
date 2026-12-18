@@ -88,3 +88,38 @@ See the event lineup, the tables within an event. Coordinate themselves for the 
 
 a|* Used by users to interact with the Guild in Discord.
 |===
+
+=== Level 1
+
+==== Discord Event Handlers
+
+From the available Discord events of the gateway we process the following events.
+
+For the full list of available events see https://docs.discord.com/developers/events/gateway-events[Discord Events Documentation]
+
+[cols="1,2,2",options="header"]
+|===
+|Event Type |Description | Usage
+|ReadyEvent |Discord has established a fresh Gateway session |
+|ResumeEvent |Specifically sent after successful resumption |
+|GuildCreateEvent |A startup event providing initial Guild details, content depends on Intent configuration |
+|GuildDeleteEvent | After being kicked from a guild, after leaving a guild or after a guild becoming unavailable due to outage |
+|GuildUpdateEvent |A guild has changed one or more properties |
+|MemberJoinEvent |A user has joined a guild |
+|MemberLeaveEvent |A user has left or was kicked from a guild |
+|MemberUpdateEvent |A user had their nickname and/or roles change |
+|BanEvent | A user was banned from a guild |
+|RoleCreateEvent |A role was created in a guild |
+|RoleDeleteEvent |A role was deleted from a guild |
+|RoleUpdateEvent |One or more role's properties were updated in a guild |
+|TextChannelCreateEvent |Channel creation event |
+|TextChannelDeleteEvent |Channel deletion events |
+|TextChannelUpdateEvent |Channel update events |
+|InteractionCreateEvent |Base for all Gateway interaction events |
+|ConnectEvent |Connected to the Gateway for the first time only |
+|ReconnectEvent |Subsequent reconnections to the Gateway, either through resumption or full retry |
+|DisconnectEvent |Disconnected from the Gateway |
+|ReconnectStartEvent |A resumption or reconnection attempt has begun |
+|ReconnectFailEvent |A resumption or reconnection attempt has failed but can be retried |
+|SessionInvalidatedEvent |A gateway session has been invalidated |
+|===
