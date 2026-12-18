@@ -89,9 +89,67 @@ See the event lineup, the tables within an event. Coordinate themselves for the 
 a|* Used by users to interact with the Guild in Discord.
 |===
 
-=== Level 1
+=== Level 2
 
-==== Discord Event Handlers
+==== Backend
+
+[plantuml]
+----
+title Backend
+[Discord] as discord #LightBlue
+[REST API] as rest #LightGreen
+[Login API] as login #LightGreen
+
+package player {
+    [Player Service] as ps
+    [Player Repository] as pr
+}
+
+package guild {
+    [Guild Service] as gs
+    [Guild Repository] as gr
+}
+
+package discord as d {
+    [Discord REST Client] as d_rest
+    [Discord Gateway Client] as d_bot
+    [Discord Event Handlers] as d_handlers
+}
+
+package event {
+    [Event Service] as es
+    [Event Repository] as er
+
+}
+
+package security {
+    [DiscordAuthenticationSuccessHandler] as login_handler
+}
+
+login --> login_handler
+login_handler --> ps
+
+rest --> ps
+rest --> gs
+rest --> es
+
+ps <--> d_handlers
+ps --> d_rest
+ps --> pr
+
+gs <--> d_handlers
+gs --> gr
+
+es --> er
+es <--> d_handlers
+
+d_handlers --> d_bot
+d_bot --> discord
+
+d_rest --> discord
+----
+
+===== Discord Event Handlers
 
 From the available Discord events of the gateway we process the following events.
 
@@ -123,3 +181,19 @@ For the full list of available events see https://docs.discord.com/developers/ev
 |ReconnectFailEvent |A resumption or reconnection attempt has failed but can be retried |
 |SessionInvalidatedEvent |A gateway session has been invalidated |
 |===
+
+===== Discord Rest Client
+
+Component that calls discords REST API with the permissions of the authenticated user
+to query data for the login and registration.
+Data that can not be fetched via the bot as a bot needs to be joined to a guild.
+This is not guaranteed for a player that connects via the WEB app.
+
+===== Discord Gateway Client
+
+Bot integration via Discords gateway api. Async websocket connection.
+The https://discord4j.com/[discord4j] library is used to integrate the api.
+
+To receive events via the API the registered app/bot needs to be joined to a guild.
+
+
