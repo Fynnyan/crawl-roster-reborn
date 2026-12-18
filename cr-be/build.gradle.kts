@@ -184,7 +184,8 @@ tasks.register<Copy>("copy-api-spec") {
 }
 
 tasks.register<Delete>("clean-db") {
-    description = "Clean DB - delete the H2 db file."
+    description = "Clean DB - delete the H2 build db file."
+    group = "flyway"
     delete(buildDbDir)
 }
 
