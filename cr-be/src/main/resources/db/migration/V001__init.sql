@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS guild
     guild_id   UUID PRIMARY KEY,
     name       VARCHAR(100)             NOT NULL,
     discord_id discord_snowflake UNIQUE,
+    linked     boolean                  NOT NULL DEFAULT false,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL
 );

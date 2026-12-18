@@ -1,5 +1,6 @@
 package org.codecranachan.roster.domain.guild
 
+import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.infrastrucutre.RosterRepository
 import org.codecranachan.roster.jooq.tables.records.GuildMembershipRecord
 import org.codecranachan.roster.jooq.tables.records.GuildRecord
@@ -10,6 +11,7 @@ import org.codecranachan.roster.jooq.tables.references.GUILD_ROLE_MAPPING
 import org.jooq.DSLContext
 import org.jooq.impl.DSL.excluded
 import java.time.Clock
+import java.time.OffsetDateTime
 
 @RosterRepository
 class GuildRepository(
@@ -59,6 +61,15 @@ class GuildRepository(
             .set(GUILD_MEMBERSHIP.IS_GAME_MASTER, excluded(GUILD_MEMBERSHIP.IS_GAME_MASTER))
             .set(GUILD_MEMBERSHIP.UPDATED_AT, excluded(GUILD_MEMBERSHIP.UPDATED_AT))
             .execute()
+    }
+
+    fun unlinkGuild(discordId: Snowflake): GuildId? {
+        return jooq.update(GUILD)
+            .set(GUILD.LINKED, false)
+            .set(GUILD.UPDATED_AT, OffsetDateTime.now(clock))
+            .where(GUILD.DISCORD_ID.eq(discordId))
+            .returning(GUILD.GUILD_ID)
+            .fetchOne { it.guildId }
     }
 
 }
