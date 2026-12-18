@@ -17,6 +17,7 @@ For local dev create the `generated/secrets/secrets.properties` file with:
 spring.security.oauth2.client.registration.discord.client-id=
 spring.security.oauth2.client.registration.discord.client-secret=
 spring.security.oauth2.client.registration.discord.redirect-uri=http://localhost:8080/login/oauth2/code/discord
+roster.discord.bot.token=
 ```
 
 ### Build and Run
