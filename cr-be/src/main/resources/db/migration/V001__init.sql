@@ -37,13 +37,13 @@ CREATE TABLE IF NOT EXISTS game_system
 
 CREATE TABLE IF NOT EXISTS guild_role_mapping
 (
+    mapping_id         UUID PRIMARY KEY         NOT NULL,
     guild_id           UUID                     NOT NULL,
     app_role           app_role                 NOT NULL,
     external_role_name VARCHAR(100)             NOT NULL,
     external_role_id   discord_snowflake        NOT NULL,
     created_at         TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at         TIMESTAMP WITH TIME ZONE NOT NULL,
-    PRIMARY KEY (guild_id, app_role),
     FOREIGN KEY (guild_id) REFERENCES guild (guild_id)
 );
 

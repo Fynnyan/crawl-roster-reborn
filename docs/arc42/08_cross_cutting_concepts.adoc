@@ -62,10 +62,11 @@ entity guild {
 }
 
 entity guild_role_mapping {
-    guild_id: UUID 🗝️🔗
-    app_role: app_role 🗝️
+    mapping_id: UUID 🗝️
     --
-    external_role_name: varchar(100),\ncomment "100 char discord limit"
+    guild_id: UUID 🔗
+    app_role: app_role
+    external_role_name: varchar(100)\ncomment "100 char discord limit"
     external_role_id: discord_snowflake
     created_at: timestampz
     updated_at: timestampz
