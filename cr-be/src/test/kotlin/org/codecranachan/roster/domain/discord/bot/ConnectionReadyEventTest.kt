@@ -2,14 +2,12 @@ package org.codecranachan.roster.domain.discord.bot
 
 import discord4j.common.util.Snowflake
 import discord4j.core.event.domain.lifecycle.ReadyEvent
-import discord4j.core.`object`.entity.User
 import org.assertj.core.api.Assertions.assertThat
-import org.codecranachan.roster.CrawlRosterTestSetup
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-class ConnectionReadyEventTest : CrawlRosterTestSetup() {
+class ConnectionReadyEventTest : EventHandlerTestSetup() {
 
     @Test
     fun `the event handler handles ready events with guilds`() {
@@ -19,7 +17,7 @@ class ConnectionReadyEventTest : CrawlRosterTestSetup() {
 
         withLogAppender(ConnectionReadyEvent::class.java) { appender ->
 
-            discordMockClient.emit(mockReadyEvent(setOf(guild)))
+            discordMockClient.emit(readyEvent(setOf(guild)))
 
             assertThat(appender.list.map { it.formattedMessage }).containsExactly(
                 "Connected bot 'TestBot'",
@@ -32,21 +30,14 @@ class ConnectionReadyEventTest : CrawlRosterTestSetup() {
     fun `the event handler handles ready events without guilds`() {
 
         withLogAppender(ConnectionReadyEvent::class.java) { appender ->
-            discordMockClient.emit(mockReadyEvent(emptySet()))
+            discordMockClient.emit(readyEvent(emptySet()))
 
             assertThat(appender.list.map { it.formattedMessage })
                 .containsExactly("Connected bot 'TestBot'")
         }
     }
 
-    private fun mockReadyEvent(guilds: Set<ReadyEvent.Guild>): ReadyEvent {
-        val user = mock<User>()
-        whenever(user.username).thenReturn("TestBot")
-        val event = mock<ReadyEvent>()
-        whenever(event.self).thenReturn(user)
-        whenever(event.guilds).thenReturn(guilds)
-        return event
-    }
+
 
 
 }
