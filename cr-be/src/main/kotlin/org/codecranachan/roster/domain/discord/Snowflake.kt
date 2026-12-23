@@ -17,8 +17,7 @@ value class Snowflake(val id: String) {
 
     companion object {
         fun new(): Snowflake = Snowflake(Random.nextULong().toString())
-        fun fromDiscordSnowflake(discordId: DiscordSnowflake): Snowflake =
-            discordId.asString().asSnowflake()
+        fun DiscordSnowflake.toDomainSnowflake(): Snowflake = Snowflake(this.asString())
     }
 }
 
