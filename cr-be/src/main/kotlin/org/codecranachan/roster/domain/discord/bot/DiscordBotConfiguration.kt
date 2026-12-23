@@ -8,6 +8,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
 import org.springframework.context.SmartLifecycle
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -34,6 +35,7 @@ class DiscordBotConfiguration {
      */
     @Bean(destroyMethod = "")
     @ConditionalOnExpression(BOT_ENABLED_EXPRESSION)
+    @DependsOnDatabaseInitialization
     fun gatewayDiscordClient(): GatewayDiscordClient {
         logger.info(LogMarkers.BOT, "Bot connecting to discord gateway...")
         return DiscordClientBuilder.create(token!!).build().login().block()!!
