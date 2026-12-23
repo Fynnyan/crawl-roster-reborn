@@ -5,9 +5,7 @@ import org.codecranachan.roster.CrawlRosterTestSetup
 import org.codecranachan.roster.domain.discord.DiscordApi
 import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.domain.discord.asSnowflake
-import org.codecranachan.roster.domain.guild.GuildId
-import org.codecranachan.roster.domain.guild.GuildModel
-import org.codecranachan.roster.domain.guild.GuildRepository
+import org.codecranachan.roster.domain.guild.*
 import org.codecranachan.roster.jooq.enums.AppRole
 import org.codecranachan.roster.jooq.tables.records.GuildRecord
 import org.codecranachan.roster.jooq.tables.records.GuildRoleMappingRecord
@@ -193,6 +191,7 @@ class PlayerServiceTest : CrawlRosterTestSetup() {
         )
 
         val roles = listOf(GuildRoleMappingRecord().apply {
+            mappingId = GuildRoleMappingId.new()
             guildId = guild.guildId
             appRole = role
             externalRoleName = "$name role"
@@ -201,7 +200,7 @@ class PlayerServiceTest : CrawlRosterTestSetup() {
 
         guildRepository.addGuildRoleMappings(roles)
 
-        return guild.copy(roleMappingRecords = roles)
+        return guild.copy(roleMappingRecords = roles.map { GuildRoleMapping(it) })
     }
 
     private fun assertMembership(playerId: PlayerId, guildId: GuildId, isAdmin: Boolean, isGameMaster: Boolean) {

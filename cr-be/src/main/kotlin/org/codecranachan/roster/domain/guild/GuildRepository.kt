@@ -44,7 +44,30 @@ class GuildRepository(
             }
             .fetch()
             .intoGroups(GUILD, GUILD_ROLE_MAPPING)
-            .map { GuildModel(it.key, it.value.toList()) }
+            .map { (guild, roleMappings) ->
+                GuildModel(
+                    guild,
+                    // the grouping produces an empty record if not role mappings exist
+                    roleMappings.mapNotNull { if (it.mappingId != null) GuildRoleMapping(it) else null }
+                )
+            }
+    }
+
+    fun findGuildByDiscordId(discordId: Snowflake): GuildModel? {
+        return jooq
+            .select(GUILD.asterisk(), GUILD_ROLE_MAPPING.asterisk())
+            .from(GUILD)
+            .leftJoin(GUILD_ROLE_MAPPING).on(GUILD_ROLE_MAPPING.GUILD_ID.eq(GUILD.GUILD_ID))
+            .where(GUILD.DISCORD_ID.eq(discordId))
+            .fetch()
+            .intoGroups(GUILD, GUILD_ROLE_MAPPING)
+            .map { (guild, roleMappings) ->
+                GuildModel(
+                    guild,
+                    // the grouping produces an empty record if not role mappings exist
+                    roleMappings.mapNotNull { if (it.mappingId != null) GuildRoleMapping(it) else null })
+            }
+            .firstOrNull()
     }
 
     fun addGuildRoleMappings(roles: List<GuildRoleMappingRecord>) {
@@ -63,13 +86,29 @@ class GuildRepository(
             .execute()
     }
 
-    fun unlinkGuild(discordId: Snowflake): GuildId? {
+    fun updateGuild(discordId: Snowflake, guild: GuildRecord): GuildId? {
         return jooq.update(GUILD)
-            .set(GUILD.LINKED, false)
+            .set(GUILD.NAME, guild.name)
             .set(GUILD.UPDATED_AT, OffsetDateTime.now(clock))
             .where(GUILD.DISCORD_ID.eq(discordId))
             .returning(GUILD.GUILD_ID)
             .fetchOne { it.guildId }
     }
 
+    fun unlinkGuild(discordId: Snowflake): GuildId? {
+        return updateGuildLink(discordId, false)
+    }
+
+    fun linkGuild(discordId: Snowflake): GuildId? {
+        return updateGuildLink(discordId, true)
+    }
+
+    fun updateGuildLink(discordId: Snowflake, linked: Boolean): GuildId? {
+        return jooq.update(GUILD)
+            .set(GUILD.LINKED, linked)
+            .set(GUILD.UPDATED_AT, OffsetDateTime.now(clock))
+            .where(GUILD.DISCORD_ID.eq(discordId))
+            .returning(GUILD.GUILD_ID)
+            .fetchOne { it.guildId }
+    }
 }

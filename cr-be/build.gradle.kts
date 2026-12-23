@@ -99,6 +99,11 @@ jooq {
                         includeExpression = """.*\.guild_id"""
                     }
                     forcedType {
+                        userType = "${appPackage}.domain.guild.GuildRoleMappingId"
+                        converter = "${appPackage}.jooq.JooqIdConverter(GuildRoleMappingId::class)"
+                        includeExpression = """.*\.guild_role_mapping\.mapping_id"""
+                    }
+                    forcedType {
                         userType = "${appPackage}.domain.discord.Snowflake"
                         converter = "${appPackage}.jooq.JooqSnowflakeConverter"
                         includeTypes = "discord_snowflake"
