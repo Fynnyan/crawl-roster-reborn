@@ -1,8 +1,9 @@
-package org.codecranachan.roster.domain.discord
+package org.codecranachan.roster.domain.discord.rest
 
 import com.github.tomakehurst.wiremock.client.WireMock
 import org.assertj.core.api.Assertions.assertThat
 import org.codecranachan.roster.CrawlRosterTestSetup
+import org.codecranachan.roster.domain.discord.asSnowflake
 import org.codecranachan.roster.test.WithPlayerBlobbert
 import org.codecranachan.roster.test.discord.DiscordApiStubs
 import org.junit.jupiter.api.Test

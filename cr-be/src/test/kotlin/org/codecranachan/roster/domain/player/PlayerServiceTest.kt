@@ -2,9 +2,9 @@ package org.codecranachan.roster.domain.player
 
 import org.assertj.core.api.Assertions.assertThat
 import org.codecranachan.roster.CrawlRosterTestSetup
-import org.codecranachan.roster.domain.discord.DiscordApi
 import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.domain.discord.asSnowflake
+import org.codecranachan.roster.domain.discord.rest.DiscordApi
 import org.codecranachan.roster.domain.guild.*
 import org.codecranachan.roster.jooq.enums.AppRole
 import org.codecranachan.roster.jooq.tables.records.GuildRecord

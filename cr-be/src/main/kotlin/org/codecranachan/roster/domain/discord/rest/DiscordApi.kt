@@ -1,6 +1,7 @@
-package org.codecranachan.roster.domain.discord
+package org.codecranachan.roster.domain.discord.rest
 
 import discord4j.rest.route.Routes
+import org.codecranachan.roster.domain.discord.Snowflake
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_PROVIDER_ID
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.context.annotation.Bean

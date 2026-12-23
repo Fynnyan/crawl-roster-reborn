@@ -1,7 +1,7 @@
 package org.codecranachan.roster.domain.player
 
-import org.codecranachan.roster.domain.discord.DiscordApi
 import org.codecranachan.roster.domain.discord.Snowflake
+import org.codecranachan.roster.domain.discord.rest.DiscordApi
 import org.codecranachan.roster.domain.guild.GuildRepository
 import org.codecranachan.roster.infrastrucutre.LogMarkers
 import org.codecranachan.roster.jooq.enums.AppRole

@@ -1,4 +1,6 @@
-package org.codecranachan.roster.domain.discord
+package org.codecranachan.roster.domain.discord.rest
+
+import org.codecranachan.roster.domain.discord.Snowflake
 
 /**
  * Partial view of aa users discord guild.

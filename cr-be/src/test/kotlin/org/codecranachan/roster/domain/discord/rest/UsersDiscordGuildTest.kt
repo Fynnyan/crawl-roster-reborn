@@ -1,6 +1,7 @@
-package org.codecranachan.roster.domain.discord
+package org.codecranachan.roster.domain.discord.rest
 
 import org.assertj.core.api.Assertions.assertThat
+import org.codecranachan.roster.domain.discord.Snowflake
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
