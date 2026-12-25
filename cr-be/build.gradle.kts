@@ -215,6 +215,7 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation(libs.discord4j)
+    implementation(libs.arrow.core)
 
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
