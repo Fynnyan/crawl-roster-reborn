@@ -148,6 +148,52 @@ d_bot --> discord
 
 d_rest --> discord
 ----
+===== Bot Permissions
+
+[cols="1,2,2",options="header"]
+|===
+|Permission |What the bot can do |Need
+|`ADD_REACTIONS`
+|Add reactions to messages, e.g. for sign-ups
+|Be able to add reactions to actions from users e.g. joining an event / table
+
+|`VIEW_CHANNEL`
+|See channels and read messages in them
+|See and use the event channels.
+
+|`MANAGE_CHANNELS`
+|Allows management and editing of channels
+|Management of the event channels
+
+|`SEND_MESSAGES`
+|Post messages
+|Create event and table messages.
+
+|`CREATE_PUBLIC_THREADS`
+|Create public threads, e.g. a discussion thread per event
+|Used to create table treads in event channels
+
+|`SEND_MESSAGES_IN_THREADS`
+|Post messages in threads
+|Send messages in table thread
+
+|`MANAGE_THREADS`
+|Allows for deleting and archiving threads, and viewing all private threads
+|Needed to be able to archive the threads
+
+|`PIN_MESSAGES`
+| Allows pinning and unpinning messages
+|Pinning of the generated event or table thread message.
+
+|`CREATE_EVENTS`
+|Create scheduled events and edit/delete its own events
+|Create Discord event entries for the event channels
+
+
+|`MENTION_EVERYONE`
+|Ping `@everyone`, `@here` and roles that are not mentionable
+|Global announcements in events
+|===
 
 ===== Discord Event Handlers
 
