@@ -27,6 +27,8 @@ class SecurityConfiguration {
         discordOAuth2UserService: DiscordOAuth2UserService,
         discordAuthenticationSuccessHandler: DiscordAuthenticationSuccessHandler,
     ): SecurityFilterChain {
+        // the kotlin dsl doesn't expose the build in csrf config for spa, call it the old way.
+        http.csrf { it.spa() }
         http {
             authorizeHttpRequests {
                 // routing for the api
@@ -49,7 +51,6 @@ class SecurityConfiguration {
             exceptionHandling {
                 authenticationEntryPoint = HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
             }
-            csrf {}
         }
         return http.build()
     }

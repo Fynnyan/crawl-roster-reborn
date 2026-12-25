@@ -4,8 +4,11 @@ import org.assertj.core.api.Assertions.assertThat
 import org.codecranachan.roster.CrawlRosterTestSetup
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_AUTH_URL
 import org.codecranachan.roster.security.SecurityConfiguration.Companion.DISCORD_CALLBACK_URL
+import org.codecranachan.roster.test.andExpectIsOk
 import org.junit.jupiter.api.Test
+import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
 import java.net.URI
 
 class SecurityConfigurationTest : CrawlRosterTestSetup() {
@@ -28,6 +31,21 @@ class SecurityConfigurationTest : CrawlRosterTestSetup() {
             .hasParameter("scope", "identify guilds guilds.members.read")
             .hasParameter("state")
             .hasParameter("redirect_uri", "http://localhost$DISCORD_CALLBACK_URL")
+    }
+
+    @Test
+    @WithMockUser
+    fun `SPA can submit the readable CSRF cookie in the configured header`() {
+        val tokenCookie = mvc.get("$BASE/guilds/v1/guilds")
+            .andExpectIsOk()
+            .andReturn()
+            .response
+            .getCookie("XSRF-TOKEN")!!
+
+        mvc.post("/logout") {
+            cookie(tokenCookie)
+            header("X-XSRF-TOKEN", tokenCookie.value)
+        }.andExpect { status { is3xxRedirection() } }
     }
 
 }
